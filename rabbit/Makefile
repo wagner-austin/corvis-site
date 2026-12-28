@@ -4,23 +4,26 @@ SHELL := /bin/sh
 .SHELLFLAGS := -eu -c
 PYTHON := python3
 
-.PHONY: lint test check build clean dev
+.PHONY: lint format test check build clean dev
 
 lint:
-	poetry lock
-	poetry install --no-cache --with dev
-	poetry run python -m scripts.guard
-	poetry run ruff check scripts tests tools --fix
-	poetry run ruff format scripts tests tools
-	poetry run mypy scripts tests tools
+	uv sync --locked
+	uv run --no-sync python -m scripts.guard
+	uv run --no-sync ruff check scripts tests tools
+	uv run --no-sync ruff format --check scripts tests tools
+	uv run --no-sync mypy scripts tests tools
 	npm install
 	npm run lint
 	npx tsc --noEmit
 
+format:
+	uv sync --locked
+	uv run --no-sync ruff check scripts tests tools --fix
+	uv run --no-sync ruff format scripts tests tools
+
 test:
-	poetry lock
-	poetry install --no-cache --with dev
-	poetry run pytest -n auto -v --cov-branch --cov-report=term-missing --cov=scripts --cov=tools
+	uv sync --locked
+	uv run --no-sync pytest -n auto -v --cov-branch --cov-report=term-missing --cov=scripts --cov=tools
 	npm run test:coverage
 
 # The banner is the last line a passing check prints, and the only one the
@@ -29,7 +32,8 @@ check: lint test
 	@echo "=== ALL CHECKS PASSED ==="
 
 build:
-	poetry run python scripts/generate_sprites.py
+	uv sync --locked
+	uv run --no-sync python scripts/generate_sprites.py
 	npm run bundle
 
 clean:
