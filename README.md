@@ -32,7 +32,7 @@ The rest is smaller: a game (`rabbit/`) and coursework (`ics5/`, `presentation/`
 ```
 Dashboards/
 ├── index.html                  # Main landing page
-├── pyproject.toml              # Poetry dependencies
+├── pyproject.toml              # uv dependencies
 ├── generate_all.py             # Run all generators
 │
 ├── oc-city-councils/           # OC city councils dashboard
@@ -88,17 +88,12 @@ Dashboards/
 
 ## Setup
 
-### Using Poetry (Recommended)
+### Using uv (Recommended)
 
 ```bash
-# Install Poetry if needed
-pip install poetry
+uv sync
 
-# Install all dependencies
-poetry install
-
-# Install Playwright browsers (for web scraping)
-poetry run playwright install firefox
+uv run python -m playwright install firefox
 ```
 
 ### Manual Installation
@@ -146,7 +141,7 @@ step is the deploy.
 
 ```bash
 cd ~/PROJECTS/metabolomics-dashboard
-make build            # poetry run python generate.py
+make build            # uv run python generate.py
 cp index.html ~/PROJECTS/Dashboards/metabolomics/index.html
 # then commit metabolomics/index.html here
 ```
@@ -195,7 +190,7 @@ python -m http.server 8000
 
 ## Technologies
 
-- **Python 3.11+** with Poetry for dependency management
+- **Python 3.11+** with uv for dependency management
 - **TypeScript/Node.js** for Rabbit animation engine
 - **Playwright** for web scraping
 - **D3.js** and **DataTables** for interactive visualizations

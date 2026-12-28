@@ -4,19 +4,24 @@
 SHELL := /bin/sh
 .SHELLFLAGS := -eu -c
 
-.PHONY: lint test check generate provenance
+.PHONY: lint format test check generate provenance
 
 lint:
-	poetry install --no-cache --with dev --no-interaction --no-root
-	poetry run python -m scripts.guard
-	poetry run ruff check asuci shared scripts tests --fix
-	poetry run ruff format asuci shared scripts tests
-	poetry run mypy
+	uv sync --locked
+	uv run --no-sync python -m scripts.guard
+	uv run --no-sync ruff check asuci shared scripts tests
+	uv run --no-sync ruff format --check asuci shared scripts tests
+	uv run --no-sync mypy
+
+format:
+	uv sync --locked
+	uv run --no-sync ruff check asuci shared scripts tests --fix
+	uv run --no-sync ruff format asuci shared scripts tests
 
 test:
-	poetry install --no-cache --with dev --no-interaction --no-root
-	poetry run python -m playwright install chromium
-	poetry run pytest --cov --cov-branch --cov-report=term-missing
+	uv sync --locked
+	uv run --no-sync python -m playwright install chromium
+	uv run --no-sync pytest --cov --cov-branch --cov-report=term-missing
 
 # Every article under preview/ must bind its figures to the wiki sections they
 # came from. Needs the deliverable-write validator and the wikis it reads
@@ -25,7 +30,8 @@ test:
 # Dashboards project's companions. GitHub Actions has neither, so it never
 # runs there.
 provenance:
-	poetry run python -m scripts.provenance_gate
+	uv sync --locked
+	uv run --no-sync python -m scripts.provenance_gate
 
 # The banner is the last line a passing check prints, and the only one the
 # fleet verdict (API tools/fleet/src/fleet/core/verdict.py) reads as a pass.
@@ -33,4 +39,5 @@ check: lint test provenance
 	@echo "=== ALL CHECKS PASSED ==="
 
 generate:
-	poetry run python generate_all.py
+	uv sync --locked --no-dev
+	uv run --no-sync python generate_all.py
