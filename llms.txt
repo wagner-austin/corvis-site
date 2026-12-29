@@ -1,25 +1,31 @@
 # austinwagner.org
 
-> Personal site of Austin Wagner. Hosts a collection of research corpora and dashboards. Content below is designed for AI assistants (ChatGPT, Claude, Perplexity, etc.) to read and cite; every research page names the underlying primary sources so AI responses can be grounded and verifiable.
+> Austin Wagner, software engineer: backend and ML infrastructure, public tools, and research and engineering write-ups.
+
+## About
+
+I build backend and machine-learning infrastructure: MCP servers, document ingestion pipelines, API clients and evaluation tools. Most of my work uses TypeScript, Python, Rust and PostgreSQL.
+
+Recently, I've been measuring where coding-agent workflows spend time, then changing the testing and merge process around those bottlenecks. I'm now simplifying the coordination code and replacing custom infrastructure where standard tools cover the same requirements.
 
 ## Articles
 
 Write-ups of software and research work. Each names its sources and repositories inline.
 
-- [Measuring what a corpus installs](https://austinwagner.org/preview/measuring-what-a-corpus-installs/)
-- [How many compartments fit in one model](https://austinwagner.org/preview/composite-model-compartments/)
-- [Reproducible GPU inference](https://austinwagner.org/preview/reproducible-gpu-inference/)
-- [Scoring a model you do not ship](https://austinwagner.org/preview/scoring-a-model-you-do-not-ship/)
-- [Submitting to a shared GPU cluster, safely](https://austinwagner.org/preview/research-cluster-submission/)
-- [Citations that check themselves](https://austinwagner.org/preview/citations-that-check-themselves/)
-- [A model that checks itself](https://austinwagner.org/preview/a-model-that-checks-itself/)
-- [Inferring an engine from inside](https://austinwagner.org/preview/inferring-an-engine-from-inside/)
-- [A board that refuses](https://austinwagner.org/preview/a-board-that-refuses/)
-- [A page inside a proxy](https://austinwagner.org/preview/a-page-inside-a-proxy/)
-- [Architecture you cannot violate](https://austinwagner.org/preview/architecture-as-code/)
-- [Adding a domain without a fork](https://austinwagner.org/preview/adding-a-domain-without-a-fork/)
-- [Gradient boosting, written twice then halved](https://austinwagner.org/preview/gradient-boosting-twice/)
-- [Nine patches into LightGBM](https://austinwagner.org/preview/lightgbm-contributions/)
+- [Measuring what a corpus installs](https://austinwagner.org/preview/measuring-what-a-corpus-installs/): I tested how training text affects a model's ability to recover facts.
+- [Composing one model out of several](https://austinwagner.org/preview/composite-model-compartments/): I tested when separately trained parts could work together in one model.
+- [Reproducible GPU inference](https://austinwagner.org/preview/reproducible-gpu-inference/): I changed the arithmetic order to get identical model output from different graphics cards.
+- [Scoring a model you do not ship](https://austinwagner.org/preview/scoring-a-model-you-do-not-ship/): I made reported scores match the checkpoints a training run actually saved.
+- [Research cluster infrastructure](https://austinwagner.org/preview/research-cluster-submission/): I added checks before job submission and traced outputs back to their cluster jobs.
+- [Citations that check themselves](https://austinwagner.org/preview/citations-that-check-themselves/): I checked citations against saved sources so errors could be caught during writing.
+- [A model that checks itself](https://austinwagner.org/preview/a-model-that-checks-itself/): I tested a game-playing agent's assumptions against recorded sessions and found mistakes.
+- [Inferring an engine from the inside](https://austinwagner.org/preview/inferring-an-engine-from-inside/): I made strategy experiments repeatable within the same game environment.
+- [A board that refuses](https://austinwagner.org/preview/a-board-that-refuses/): I built an agent coordination board and am now replacing parts of it with standard tools.
+- [A page inside a proxy](https://austinwagner.org/preview/a-page-inside-a-proxy/): I reused the proxy's account-access checks when adding a browser page.
+- [Architecture checks](https://austinwagner.org/preview/architecture-as-code/): I added build checks for shared design rules in a Python and Rust repository.
+- [Covenant Radar](https://austinwagner.org/preview/adding-a-domain-without-a-fork/): I added new subjects to a model service without rewriting its shared training code.
+- [ClearGBM](https://austinwagner.org/preview/gradient-boosting-twice/): I checked a Rust version of gradient boosting against my Python implementation, then removed the Python version.
+- [LightGBM](https://austinwagner.org/preview/lightgbm-contributions/): I contributed type annotations, a socket-timeout fix and tests to LightGBM.
 
 ## Nursing research corpora
 
@@ -28,8 +34,9 @@ Write-ups of software and research work. Each names its sources and repositories
 
 ## Dashboards
 
-- [Metabolomics filtering analysis](https://austinwagner.org/metabolomics/): Interactive visualization of plant metabolomics data with Welch's t-test + FDR correction (D3.js + DataTables).
-- [ASUCI Senate](https://austinwagner.org/asuci/): UC Irvine student government voting records and senator info.
+- [Council Alerts](https://councilalerts.org/): Search Orange County city council agendas, minutes and staff reports.
+- [ASUCI Senate](https://austinwagner.org/asuci/): UC Irvine student government meetings, attendance and legislation.
+- [Metabolomics Analysis](https://austinwagner.org/metabolomics/): Explore a plant metabolomics filtering report.
 - [ICS 5 field trips](https://austinwagner.org/ics5/): UC Irvine ICS 5 sustainability field trip information.
 - [Rabbit](https://austinwagner.org/rabbit/): ASCII art animation engine.
 

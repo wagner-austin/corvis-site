@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1200">
-<meta name="description" content="Austin Wagner, software engineer: MCP and agent infrastructure, document ingestion pipelines and machine-learning evaluation harnesses.">
+<meta name="description" content="Austin Wagner, software engineer: backend and ML infrastructure, public tools, and research and engineering write-ups.">
 <title>Austin Wagner</title>
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/home.css">
@@ -28,10 +28,13 @@
         <h2 class="section">About me</h2>
         <ul class="work">
             <li class="panel">
-                <p>Backend and ML infrastructure: MCP servers and agent tool-routing,
-                   document ingestion pipelines, typed clients for undocumented APIs, and
-                   evaluation harnesses for machine-learning experiments. TypeScript, Python,
-                   Rust, PostgreSQL.</p>
+                <p>I build backend and machine-learning infrastructure: MCP servers,
+                   document ingestion pipelines, API clients and evaluation tools.
+                   Most of my work uses TypeScript, Python, Rust and PostgreSQL.</p>
+                <p>Recently, I've been measuring where coding-agent workflows spend time,
+                   then changing the testing and merge process around those bottlenecks.
+                   I'm now simplifying the coordination code and replacing custom
+                   infrastructure where standard tools cover the same requirements.</p>
                 <div class="links">
                     <a class="chip" href="https://www.linkedin.com/in/the-austin-wagner" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                     <a class="chip" href="https://github.com/wagner-austin" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -43,23 +46,17 @@
     <div class="block">
         <h2 class="section">Tools and dashboards</h2>
         <ul class="dashboards">
-            <li><a class="panel" href="https://search.austinwagner.org">
-                <h3>Public records search</h3>
-                <p>Find agendas, minutes, and staff reports from California public agencies.</p>
-                <span class="badge">In development</span>
-            </a></li>
-            <li><a class="panel" href="https://corvis.austinwagner.org/admin">
-                <h3>Corvis</h3>
-                <p>My research and operations platform for tools, knowledge, and AI agents.</p>
-                <span class="badge">Sign-in required</span>
+            <li><a class="panel" href="https://councilalerts.org/">
+                <h3>Council Alerts</h3>
+                <p>Search Orange County city council agendas, minutes and staff reports.</p>
             </a></li>
             <li><a class="panel" href="/asuci/">
                 <h3>ASUCI Senate</h3>
-                <p>UC Irvine student government meetings, attendance, and voting records</p>
+                <p>UC Irvine student government meetings, attendance and legislation.</p>
             </a></li>
             <li><a class="panel" href="/metabolomics/">
                 <h3>Metabolomics Analysis</h3>
-                <p>Tree metabolomics data filtering and analysis report</p>
+                <p>Explore a plant metabolomics filtering report.</p>
             </a></li>
         </ul>
     </div>
@@ -72,138 +69,87 @@
         </div>
 
         <details class="workcat">
-            <summary class="panel">Machine learning research <span class="count">2</span></summary>
+            <summary class="panel">Machine learning research</summary>
         <ul class="work">
             <li><a class="panel" href="/preview/measuring-what-a-corpus-installs/">
                 <h3>Measuring what a corpus installs</h3>
-                <p>A seven-arm ablation on two published corpus-design interventions, run
-                   against real cited prose. One survived, one was <strong>inert under every
-                   condition its source specifies</strong>. Three of five results are nulls,
-                   and they are the reason the other two mean anything.</p>
+                <p>I tested how training text affects a model's ability to recover facts.</p>
             </a></li>
             <li><a class="panel" href="/preview/composite-model-compartments/">
                 <h3>Composing one model out of several</h3>
-                <p>A serving design assumed several separately trained compartments could be wired
-                   into one request. Measuring it first put the naive limit at two, and the run's
-                   own controls caught a result that read the right way and was not. A
-                   composition-aware recipe then moved four-compartment retention
-                   <strong>from &minus;45.4% to +44.6%</strong>.</p>
+                <p>I tested when separately trained parts could work together in one model.</p>
             </a></li>
         </ul>
         </details>
 
         <details class="workcat">
-            <summary class="panel">Reproducibility and research infrastructure <span class="count">4</span></summary>
+            <summary class="panel">Reproducibility and research infrastructure</summary>
         <ul class="work">
             <li><a class="panel" href="/preview/reproducible-gpu-inference/">
                 <h3>Reproducible GPU inference</h3>
-                <p>One model and one set of weights produced a different answer on every NVIDIA card
-                   I ran it on. Owning the arithmetic order instead of the vendor library's made the
-                   output <strong>byte-identical across all nine</strong>: five architecture
-                   generations, two operating systems, one SHA-256.</p>
+                <p>I changed the arithmetic order to get identical model output from different graphics cards.</p>
             </a></li>
             <li><a class="panel" href="/preview/scoring-a-model-you-do-not-ship/">
                 <h3>Scoring a model you do not ship</h3>
-                <p>Three ordinary training decisions compose into publishing a test score for
-                   a model that never leaves the machine. The manifest carried
-                   <strong>a validation loss from epoch 17 beside a test loss from epoch
-                   20</strong>, neither labelled, and nothing errored. Measured, fixed, and
-                   confirmed on the cluster with both branches exercised.</p>
+                <p>I made reported scores match the checkpoints a training run actually saved.</p>
             </a></li>
             <li><a class="panel" href="/preview/research-cluster-submission/">
                 <h3>Research cluster infrastructure</h3>
-                <p>Eight research projects run on a shared university GPU cluster through one tool
-                   that will not let a job be built if it would fail, and can answer afterwards
-                   <strong>which job produced which artifact</strong>. Preflight that cannot be
-                   skipped, a budget the cluster itself does not enforce, and three failure
-                   conditions that look like health.</p>
+                <p>I added checks before job submission and traced outputs back to their cluster jobs.</p>
             </a></li>
             <li><a class="panel" href="/preview/citations-that-check-themselves/">
-                <h3>Research wikis that audit themselves</h3>
-                <p>My seventeen research wikis share one audit engine, and each declares
-                   <strong>which kind of proof its citations owe</strong>: a PDF hash, a
-                   captured-page hash, a resolving vault query, or a git blob. A claim that
-                   cannot be checked that way fails the write, in the transaction and in the
-                   tool an agent calls.</p>
+                <h3>Citations that check themselves</h3>
+                <p>I checked citations against saved sources so errors could be caught during writing.</p>
             </a></li>
         </ul>
         </details>
 
         <details class="workcat">
-            <summary class="panel">Reverse engineering and system identification <span class="count">2</span></summary>
+            <summary class="panel">Reverse engineering</summary>
         <ul class="work">
             <li><a class="panel" href="/preview/a-model-that-checks-itself/">
                 <h3>A model that checks itself</h3>
-                <p>I reverse-engineered the private protocol of an online game that publishes
-                   no documentation, then built an instrument that keeps proving the model is
-                   still right. It has since <strong>caught three of its own conclusions being
-                   wrong</strong>, including the ending of its best session: 84 kills, 0
-                   deaths, 149 minutes.</p>
+                <p>I tested a game-playing agent's assumptions against recorded sessions and found mistakes.</p>
             </a></li>
             <li><a class="panel" href="/preview/inferring-an-engine-from-inside/">
                 <h3>Inferring an engine from the inside</h3>
-                <p>A game ships as an obfuscated Java binary whose class names change between
-                   releases. I inject code into its running JVM to read real state and issue
-                   real orders, with <strong>no pixels and no synthetic input</strong>, and I
-                   made runs bit-identical per seed so a better strategy can be told apart from
-                   a lucky map.</p>
+                <p>I made strategy experiments repeatable within the same game environment.</p>
             </a></li>
         </ul>
         </details>
 
         <details class="workcat">
-            <summary class="panel">Coordinating AI sessions <span class="count">2</span></summary>
+            <summary class="panel">Coordinating AI sessions</summary>
         <ul class="work">
             <li><a class="panel" href="/preview/a-board-that-refuses/">
                 <h3>A board that refuses</h3>
-                <p>Many AI sessions coordinate through one append-only board, and the board
-                   <strong>refuses what it cannot trust</strong>: a label that is not yours, a
-                   closure with no result, a delivery claim with no commit, a session id one
-                   keystroke from a real one. A surface that records is a log. One that
-                   refuses is infrastructure.</p>
+                <p>I built an agent coordination board and am now replacing parts of it with standard tools.</p>
             </a></li>
             <li><a class="panel" href="/preview/a-page-inside-a-proxy/">
                 <h3>A page inside a proxy</h3>
-                <p>A proxy that had only ever spoken to machines now renders a page for a
-                   person, on its own hostname, and every safety question it answers has
-                   <strong>exactly one implementation</strong>. The question that briefly had
-                   two answers cost a 403 naming no cause, and the fix is a guard that is
-                   itself guarded against gaining an unchecked fourth input.</p>
+                <p>I reused the proxy's account-access checks when adding a browser page.</p>
             </a></li>
         </ul>
         </details>
 
         <details class="workcat">
-            <summary class="panel">Architecture and open source <span class="count">4</span></summary>
+            <summary class="panel">Architecture and open source</summary>
         <ul class="work">
             <li><a class="panel" href="/preview/architecture-as-code/">
-                <h3>MCP &amp; agent infrastructure</h3>
-                <p>Thirteen services and twenty-two shared libraries in one repository, held
-                   together by <strong>47 architecture rules that fail the build</strong>, so
-                   my design decisions are enforced by CI rather than remembered in review. I
-                   wrote them across Python and Rust, because an invariant that holds in one
-                   language is not one.</p>
+                <h3>Architecture checks</h3>
+                <p>I added build checks for shared design rules in a Python and Rust repository.</p>
             </a></li>
             <li><a class="panel" href="/preview/adding-a-domain-without-a-fork/">
                 <h3>Covenant Radar</h3>
-                <p>I built a risk-prediction service for loan covenants, then generalised it
-                   so a new subject is a registration rather than a fork. Two more domains
-                   have since been added <strong>without editing the shared training,
-                   explainability or streaming machinery at all</strong>. Twelve model
-                   backends behind one interface, trained on 40 real public datasets.</p>
+                <p>I added new subjects to a model service without rewriting its shared training code.</p>
             </a></li>
             <li><a class="panel" href="/preview/gradient-boosting-twice/">
                 <h3>ClearGBM</h3>
-                <p>I wrote gradient boosting from scratch in numpy, ported it to a Rust core, and
-                   then <strong>deleted the numpy version</strong>, roughly 10k lines, because two
-                   implementations can disagree. The first one was the oracle I checked the port
-                   against; scaffolding comes down.</p>
+                <p>I checked a Rust version of gradient boosting against my Python implementation, then removed the Python version.</p>
             </a></li>
             <li><a class="panel" href="/preview/lightgbm-contributions/">
                 <h3>LightGBM</h3>
-                <p><strong>Nine merged pull requests</strong>: Python type annotations, a POSIX
-                   socket-timeout fix, and test coverage. Nine of twelve attempted, with the three
-                   that did not land in the distributed-training path.</p>
+                <p>I contributed type annotations, a socket-timeout fix and tests to LightGBM.</p>
             </a></li>
         </ul>
         </details>
