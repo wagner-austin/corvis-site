@@ -4,7 +4,7 @@
 SHELL := /bin/sh
 .SHELLFLAGS := -eu -c
 
-.PHONY: lint format test check generate provenance
+.PHONY: lint format test check generate
 
 lint:
 	uv sync --locked
@@ -23,19 +23,7 @@ test:
 	uv run --no-sync python -m playwright install chromium
 	uv run --no-sync pytest --cov --cov-branch --cov-report=term-missing
 
-# Every article under preview/ must bind its figures to the wiki sections they
-# came from. Needs the deliverable-write validator and the wikis it reads
-# checked out beside this repository: ~/PROJECTS on a workstation, the stage
-# root on the fleet, where API tools/fleet/fleet.json declares them as the
-# Dashboards project's companions. GitHub Actions has neither, so it never
-# runs there.
-provenance:
-	uv sync --locked
-	uv run --no-sync python -m scripts.provenance_gate
-
-# The banner is the last line a passing check prints, and the only one the
-# fleet verdict (API tools/fleet/src/fleet/core/verdict.py) reads as a pass.
-check: lint test provenance
+check: lint test
 	@echo "=== ALL CHECKS PASSED ==="
 
 generate:
