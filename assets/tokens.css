@@ -14,9 +14,9 @@
  *
  * What drifted, measured 2026-09-11 across the 16 pages that carry their own
  * <style>: eight restated this palette verbatim, and four diverged from it --
- * `irvine-city-council` and `oc-city-councils` both carry `--primary: #0066a1`
- * against `#0064a4`, three hex digits apart, which is what re-typing a colour
- * from reading it looks like. scripts/guard.py fails the build on either now.
+ * two older pages carried `--primary: #0066a1` against `#0064a4`, three hex
+ * digits apart, which is what re-typing a colour from reading it looks like.
+ * scripts/guard.py fails the build on either now.
  */
 
 :root {

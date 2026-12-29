@@ -9,14 +9,14 @@ SHELL := /bin/sh
 lint:
 	uv sync --locked
 	uv run --no-sync python -m scripts.guard
-	uv run --no-sync ruff check asuci shared scripts tests
-	uv run --no-sync ruff format --check asuci shared scripts tests
+	uv run --no-sync ruff check asuci scripts tests
+	uv run --no-sync ruff format --check asuci scripts tests
 	uv run --no-sync mypy
 
 format:
 	uv sync --locked
-	uv run --no-sync ruff check asuci shared scripts tests --fix
-	uv run --no-sync ruff format asuci shared scripts tests
+	uv run --no-sync ruff check asuci scripts tests --fix
+	uv run --no-sync ruff format asuci scripts tests
 
 test:
 	uv sync --locked

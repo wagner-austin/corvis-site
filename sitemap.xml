@@ -36,18 +36,8 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://austinwagner.org/oc-city-councils/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://austinwagner.org/asuci/</loc>
     <changefreq>daily</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://austinwagner.org/irvine-city-council/</loc>
-    <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>

@@ -29,9 +29,7 @@ Write-ups of software and research work. Each names its sources and repositories
 ## Dashboards
 
 - [Metabolomics filtering analysis](https://austinwagner.org/metabolomics/): Interactive visualization of plant metabolomics data with Welch's t-test + FDR correction (D3.js + DataTables).
-- [OC City Councils](https://austinwagner.org/oc-city-councils/): Contact info and governance data for Orange County city councils.
 - [ASUCI Senate](https://austinwagner.org/asuci/): UC Irvine student government voting records and senator info.
-- [Irvine City Council](https://austinwagner.org/irvine-city-council/): Current Irvine city council members and governance info.
 - [ICS 5 field trips](https://austinwagner.org/ics5/): UC Irvine ICS 5 sustainability field trip information.
 - [Rabbit](https://austinwagner.org/rabbit/): ASCII art animation engine.
 

@@ -4,11 +4,10 @@ Public dashboard collection hosted at [austinwagner.org](https://austinwagner.or
 
 ## Start here
 
-The three dashboards that show what this repo actually does:
+The two dashboards that show what this repo actually does:
 
-1. [`oc-city-councils/`](oc-city-councils/) — Civic-data pipeline covering all 34 OC cities. YAML source-of-truth → build script → JSON → dashboard, auto-rebuilt via GitHub Actions.
-2. [`ivy/de-escalation/`](ivy/de-escalation/) — Primary-source research synthesis. Design pattern for AI-readable research corpora with citation traceability.
-3. [`asuci/`](asuci/) — Playwright web scraper + daily GitHub Actions cron pulling UC Irvine student-government voting records.
+1. [`ivy/de-escalation/`](ivy/de-escalation/) — Primary-source research synthesis. Design pattern for AI-readable research corpora with citation traceability.
+2. [`asuci/`](asuci/) — Daily GitHub Actions cron pulling UC Irvine student-government voting records.
 
 The rest is smaller: a game (`rabbit/`) and coursework (`ics5/`, `presentation/`, `sculc2026/`).
 
@@ -16,9 +15,7 @@ The rest is smaller: a game (`rabbit/`) and coursework (`ics5/`, `presentation/`
 
 | Dashboard | Description | Updates |
 |-----------|-------------|---------|
-| [OC City Councils](oc-city-councils/) | Contact info and governance data for all 34 Orange County city councils | Auto via GitHub Actions |
 | [ASUCI Senate](asuci/) | UC Irvine student government voting records and senator info | Daily via GitHub Actions |
-| [Irvine City Council](irvine-city-council/) | Current Irvine city council members and governance info | Manual |
 | [Document Search](doc-search/) | California public-records document search tool | Manual |
 | [Metabolomics](metabolomics/) | Interactive visualization of plant metabolomics data with filtering and analysis | Manual |
 | [Nursing Research Corpus](ivy/) | Primary-source research synthesis on structured de-escalation & restraint reduction in adult inpatient psychiatric care | Manual |
@@ -35,24 +32,13 @@ Dashboards/
 ├── pyproject.toml              # uv dependencies
 ├── generate_all.py             # Run all generators
 │
-├── oc-city-councils/           # OC city councils dashboard
-│   ├── index.html              # Dashboard UI
-│   ├── dashboard_data.json     # Auto-generated from YAML
-│   ├── build_dashboard.py      # YAML → JSON builder
-│   ├── _council_data/          # Per-city YAML files (source of truth)
-│   └── docs/                   # Data guides and templates
-│
 ├── asuci/                      # ASUCI Senate dashboard
-│   ├── generate.py             # Playwright web scraper
+│   ├── generate.py             # Daily HTTP scraper
 │   └── index.html              # Generated dashboard
 │
 ├── metabolomics/               # Deploy artifact only — source is a separate repo
 │   └── index.html              # Interactive dashboard (D3.js + DataTables)
 │                               # built in ~/PROJECTS/metabolomics-dashboard
-│
-├── irvine-city-council/        # Irvine city council info
-│   ├── generate.py             # Dashboard generator
-│   └── index.html              # Council member dashboard
 │
 ├── doc-search/                 # California public-records search tool
 │   └── index.html              # Search interface
@@ -77,12 +63,8 @@ Dashboards/
 ├── ics5/                       # ICS 5 field trip dashboard
 │   └── index.html              # Field trip options
 │
-├── shared/                     # Shared utilities
-│   ├── scrapers/               # Web scraping modules
-│   └── utils/                  # Common utilities
-│
 └── .github/workflows/          # GitHub Actions
-    ├── build-oc-councils.yml   # Auto-rebuild on YAML change
+    ├── check.yml               # Lint and test on push / PR
     └── update-dashboard.yml    # Daily ASUCI update
 ```
 
@@ -93,14 +75,13 @@ Dashboards/
 ```bash
 uv sync
 
-uv run python -m playwright install firefox
+uv run python -m playwright install chromium
 ```
 
 ### Manual Installation
 
 ```bash
-pip install pyyaml playwright requests pillow opencv-python
-playwright install firefox
+pip install requests beautifulsoup4 jinja2 pillow
 ```
 
 ### Rabbit (TypeScript/Node.js)
@@ -112,15 +93,6 @@ npm run build
 ```
 
 ## Usage
-
-### OC City Councils
-
-YAML files in `_council_data/` are the source of truth. Edit them directly, push, and GitHub Actions rebuilds the JSON.
-
-```bash
-# Manual rebuild
-python oc-city-councils/build_dashboard.py
-```
 
 ### ASUCI Senate
 
