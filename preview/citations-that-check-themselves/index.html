@@ -25,27 +25,16 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result"><strong>18</strong> research wikis share one audit engine, and each
-               declares <strong>which kind of proof its citations owe</strong>: a PDF hash, a
-               captured-page hash, a resolving document query, or a git blob. A claim that
-               cannot be checked that way fails the write.</p>
+            <p class="result">I added citation checks to my research notes so I could compare
+               references with saved sources during writing. The checks used PDF and captured-page
+               hashes, document queries and git records to identify missing or changed evidence.
+               Depending on the check, a failure blocked the write, produced a warning or became an
+               audit finding.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>Notes rot silently. A citation that pointed at something real when it was
-                    written is indistinguishable, later, from one that never did.</dd>
                 <dt>Result</dt>
-                <dd><strong>5</strong> source-contract kinds, one per class of evidence,
-                    dispatched by the wiki's own declaration, plus a separate guard that checks
-                    the container rather than the claims.</dd>
-                <dt>Scale</dt>
-                <dd>One wiki of papers, <strong>2</strong> of captured technical and legal
-                    pages, one civic document vault, <strong>10</strong> codebase wikis, and
-                    <strong>4</strong> that pin nothing and say why.</dd>
-                <dt>Stack</dt>
+                <dd>Missing or changed source evidence was reported through the configured enforcement tier.</dd>
+                <dt>Built with</dt>
                 <dd>TypeScript, PostgreSQL, hybrid dense + BM25 retrieval, MCP tools.</dd>
-                <dt>Where it runs</dt>
-                <dd>The same rules run on the filesystem, inside the database write
-                    transaction, and through a tool an agent calls.</dd>
             </dl>
         </div>
     </div>

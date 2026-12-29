@@ -25,20 +25,13 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">Thirteen services and twenty-two shared libraries in one
-               repository, with <strong>47 architecture rules that fail the build</strong>, so
-               my design decisions are enforced by CI rather than remembered in review.</p>
+            <p class="result">I added build checks for shared design rules in a Python and Rust
+               repository. The checks caught selected patterns, including duplicated infrastructure
+               and inconsistent boundaries, before they depended on a reviewer noticing them.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>Conventions in a document decay. In a monorepo, the second copy of a
-                    pattern is cheaper to write than the first is to find.</dd>
                 <dt>Result</dt>
-                <dd>A custom static-analysis framework: <strong>47</strong> rules across two
-                    languages, 41 Python and 6 Rust, run on every commit.</dd>
-                <dt>Scale</dt>
-                <dd><strong>13</strong> services, <strong>22</strong> shared libraries, under
-                    strict typing and full branch coverage.</dd>
-                <dt>Stack</dt>
+                <dd>Build checks enforced specified design rules across Python and Rust.</dd>
+                <dt>Built with</dt>
                 <dd>Python, FastAPI, Rust, Redis, RQ, Kafka, PostgreSQL.</dd>
             </dl>
         </div>

@@ -25,24 +25,14 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I implemented gradient boosting from scratch in numpy, ported
-               the compute to a Rust core, and then <strong>deleted the numpy version</strong>,
-               <strong>6,910</strong> lines of source and <strong>7,677</strong> of tests,
-               because keeping two implementations means maintaining two things that can
-               disagree.</p>
+            <p class="result">I implemented gradient boosting in NumPy, then moved the computation
+               to Rust. I compared the implementations before deleting the NumPy version. The Rust
+               core handled histogram building, tree construction and prediction behind a typed
+               Python interface.</p>
             <dl class="facts">
-                <dt>What it is</dt>
-                <dd>The algorithm behind most machine learning on spreadsheet-shaped data.
-                    Nearly everyone uses an existing implementation; this is one written from
-                    the histogram up.</dd>
                 <dt>Result</dt>
-                <dd>A Rust core doing histogram building, tree construction and prediction,
-                    bridged with PyO3 <strong>0.27.2</strong>, behind a strictly-typed Python
-                    façade.</dd>
-                <dt>The deletion</dt>
-                <dd>Suite went <strong>555</strong> tests to <strong>182</strong> at 100%
-                    coverage when the reference implementation was retired.</dd>
-                <dt>Stack</dt>
+                <dd>A Rust implementation behind a typed Python interface replaced the NumPy implementation.</dd>
+                <dt>Built with</dt>
                 <dd>Rust, PyO3, numpy, mypy under strict settings.</dd>
             </dl>
         </div>

@@ -25,26 +25,14 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">A seven-arm ablation on two published corpus-design
-               interventions, run against real cited prose. One survived, one was
-               <strong>inert under every condition its source specifies</strong>, and a third
-               contrast came out decisively negative. Three of five results are nulls, and
-               they are the reason the other two mean anything.</p>
+            <p class="result">I tested whether changes to training text helped a language model
+               recover facts from that text. Reordering sentences improved recall in the measured
+               runs, while adding domain markers did not. Mixing in general web text made recall
+               worse.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>Perplexity cannot grade a corpus intervention. A model can memorise text
-                    word for word and extract none of the facts in it.</dd>
-                <dt>Instrument</dt>
-                <dd><strong>2,627</strong> four-way cloze items generated from a wiki's own
-                    citation apparatus, masking only numeric values.</dd>
-                <dt>The floor, set first</dt>
-                <dd>An unexposed model already scores <strong>52.3%</strong> against a
-                    <strong>25.0%</strong> chance baseline, because surrounding prose
-                    constrains the answer. Every result is lift over that floor.</dd>
-                <dt>Design</dt>
-                <dd>Seven arms, three seeds each, exact McNemar over the items each pair
-                    disagrees on, run per seed and deliberately not pooled.</dd>
-                <dt>Stack</dt>
+                <dt>Result</dt>
+                <dd>Paired tests found no domain-marker effect on the measured corpus.</dd>
+                <dt>Built with</dt>
                 <dd>Python, PyTorch, GPT-2, Slurm on a university cluster.</dd>
             </dl>
         </div>

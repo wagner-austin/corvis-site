@@ -25,24 +25,14 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">A serving design assumed several separately trained compartments
-               could be wired into one request. Measuring it first put the naive limit at two,
-               then a training recipe moved four-compartment retention from
-               <strong>&minus;45.4% to +44.6%</strong>, and a diverse pool of companions has
-               since taken it to <strong>+55.5%</strong>.</p>
+            <p class="result">I tested whether separately trained parts of a language model could
+               work together without losing what each had learned. Combining them initially erased
+               the gains from training. Training the shared base to work with different companions
+               improved retention when the parts were combined.</p>
             <dl class="facts">
-                <dt>Question</dt>
-                <dd>Can one model hold several specialisations that stay distinct and stay
-                    separately addressable?</dd>
                 <dt>Result</dt>
-                <dd>Under naive training, no: past two compartments the primary's gain is
-                    erased. Train the base to expect a crowd and the limit moves; at
-                    <strong>48</strong> layers the eight-compartment penalty vanishes.</dd>
-                <dt>Method</dt>
-                <dd>A sweep with its own artifact detectors, replicated across three roster
-                    rotations, with a bit-identity certificate: two separate processes produced
-                    SHA-256-identical records.</dd>
-                <dt>Stack</dt>
+                <dd>Training the shared base with varied companions improved retention after composition.</dd>
+                <dt>Built with</dt>
                 <dd>Python, PyTorch, pretrained GPT-2 at three depths, an RTX 3090 Ti offline
                     and V100s on the cluster.</dd>
             </dl>

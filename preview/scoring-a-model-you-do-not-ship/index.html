@@ -25,22 +25,14 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">Three ordinary training decisions compose into publishing a
-               test score for a model that never leaves the machine. It was in my own
-               pipeline: <strong>the manifest carried a validation loss from epoch 17 beside
-               a test loss measured on epoch 20</strong>, neither labelled. I measured it,
-               fixed it, and confirmed the fix on the cluster.</p>
+            <p class="result">I found that my training pipeline reported a test score for the final
+               model in memory while saving an earlier checkpoint. I changed evaluation to reload
+               the saved weights, then checked the fix on a run where the best checkpoint was not
+               the last. The reported score then described the model the run actually saved.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>Best-checkpoint selection and final-model evaluation look independent.
-                    They are not, and nothing errors when they disagree.</dd>
                 <dt>Result</dt>
-                <dd>The reported score now describes the bytes that get uploaded, verified on
-                    a run where the best epoch was not the last.</dd>
-                <dt>Cost of the defect</dt>
-                <dd><strong>0.0011</strong> test loss, in the direction the mechanism
-                    predicts, on the one arm measured both ways.</dd>
-                <dt>Stack</dt>
+                <dd>Test evaluation reloaded the checkpoint saved on disk.</dd>
+                <dt>Built with</dt>
                 <dd>PyTorch, GPT-2, Slurm on a university cluster, digest-pinned container
                     images.</dd>
             </dl>

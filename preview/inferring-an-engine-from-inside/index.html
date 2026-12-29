@@ -25,30 +25,16 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">A game ships as an obfuscated Java binary whose class names
-               change between releases. I inject code into its running JVM to read real state
-               and issue real orders, with <strong>no pixels and no synthetic input</strong>,
-               and I made the result bit-identical per seed within one environment so a
-               better strategy can be told apart from a lucky map.</p>
+            <p class="result">I built a harness that read game state and issued orders inside a
+               running game engine. Repeating runs with the same seed in the same environment
+               produced identical results, which let me compare strategy changes without mistaking a
+               different run for an improvement.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>Measure strategies against a closed engine, when the engine is
-                    deliberately scrambled and any claim about its internals rots on the next
-                    release.</dd>
                 <dt>Result</dt>
-                <dd>A headless harness reading real state from inside the JVM, with runs
-                    certified bit-identical <strong>12</strong> of 12 pairs over
-                    <strong>250</strong> samples each, same seed and same environment.</dd>
-                <dt>Scale</dt>
-                <dd><strong>201</strong> authored doctrine files and <strong>235</strong> sweep
-                    definitions committed, plus <strong>554</strong> generated candidates the
-                    repository refuses on purpose.</dd>
-                <dt>Stack</dt>
+                <dd>Repeated runs matched with the same seed and environment.</dd>
+                <dt>Built with</dt>
                 <dd>Java agent and bytecode patching, Python planning and evaluation,
                     Postgres-backed match queue.</dd>
-                <dt>Full record</dt>
-                <dd>Its own wiki of 5 hubs and <strong>56</strong> pages, with a dated log of
-                    every measurement and verdict.</dd>
             </dl>
         </div>
     </div>

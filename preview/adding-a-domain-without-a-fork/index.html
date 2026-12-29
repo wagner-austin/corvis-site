@@ -25,25 +25,14 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I built a risk-prediction service for loan covenants, then
-               generalised it so a new subject is a registration rather than a fork. Two more
-               domains have since been added <strong>without touching the shared training or
-               explanation libraries</strong>; what they did change was the seam they plug
-               into, and that is the honest shape of generalising something that exists.</p>
+            <p class="result">I built a loan-covenant prediction service, then adapted it for
+               weather and esports. The shared training and explanation libraries stayed unchanged.
+               I changed the plug-in interface and worker wiring to connect the new subjects to
+               those libraries.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>A model service written for one subject usually has that subject's
-                    assumptions baked through it, so the second subject means a copy.</dd>
                 <dt>Result</dt>
-                <dd>Weather and esports added behind one protocol; <strong>0</strong> files
-                    changed in the two shared libraries by either addition. Covenant, the
-                    original, is still served directly.</dd>
-                <dt>Models</dt>
-                <dd><strong>12</strong> backends behind one interface: <strong>7</strong>
-                    classifiers and <strong>5</strong> regressors, swappable per request.</dd>
-                <dt>Data</dt>
-                <dd><strong>40</strong> real public datasets, not synthetic ones.</dd>
-                <dt>Stack</dt>
+                <dd>Weather and esports reused the shared training and explanation libraries.</dd>
+                <dt>Built with</dt>
                 <dd>Python, PyTorch, XGBoost, LightGBM, Optuna, Kafka on Confluent Cloud.</dd>
             </dl>
         </div>

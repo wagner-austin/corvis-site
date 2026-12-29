@@ -25,21 +25,16 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">One model and one set of weights produced byte-identical output on
-               <strong>8</strong> NVIDIA GPU models across <strong>6</strong> architecture
-               families, two operating systems and two CUDA toolchains.</p>
+            <p class="result">Different graphics cards sometimes reported the same loss while
+               producing different underlying tensors. I fixed the arithmetic order in inference,
+               then compared the outputs across cards. The recorded full-corpus runs and smaller
+               cross-card probes matched bit for bit.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>PyTorch's determinism settings make one card reproduce <em>itself</em>. Nothing
-                    in them makes two different cards agree with each other.</dd>
                 <dt>Result</dt>
-                <dd><strong>2,627 of 2,627</strong> per-item scores bit-identical on every pair of
-                    cards. One outcomes file, one SHA-256, six cards, two operating systems.</dd>
-                <dt>Cost</dt>
-                <dd>Free within measurement noise at any batch from 128 rows up.</dd>
-                <dt>Stack</dt>
-                <dd>PyTorch, CUDA, cuBLASLt, GPT-2; V100, A30, A100, L40S, RTX 3090&nbsp;Ti,
-                    3070&nbsp;Ti, GTX&nbsp;1630, RTX PRO 6000.</dd>
+                <dd>Bit-identical outputs in the recorded full-corpus runs and smaller cross-card probes.</dd>
+                <dt>Built with</dt>
+                <dd>PyTorch, CUDA, cuBLASLt, GPT-2; V100, A30, A100, L40S, RTX 3090 Ti,
+                    3070 Ti, GTX 1630, RTX PRO 6000.</dd>
             </dl>
         </div>
     </div>

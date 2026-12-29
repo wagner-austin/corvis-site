@@ -25,26 +25,14 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">A proxy that had only ever spoken to machines now renders a page
-               for a person, on its own hostname, and every safety question it answers has
-               exactly one implementation. The one question that briefly had two answers cost a
-               <strong>403 that named no cause</strong>, and the fix is a guard that is itself
-               guarded.</p>
+            <p class="result">I added a browser page to an MCP proxy and reused its account-access
+               checks. The route appeared in the boot log, but browser requests returned a 403 because
+               the hostname was missing from the allowlist. I added the hostname and a check for that
+               failure.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>Every surface was addressed to software: tool calls, an OAuth endpoint, a
-                    queue read. Inviting a person in means serving HTML from a process whose job
-                    is forwarding requests elsewhere.</dd>
                 <dt>Result</dt>
-                <dd>A server-rendered, identity-gated page on its own origin. One route serves
-                    every view, and one selector decides whether an account may see a
-                    workspace.</dd>
-                <dt>Scale</dt>
-                <dd>Three dynamic sources feed the host allowlist, a hostname must be declared
-                    in two files, and the one list that would have needed the canonical
-                    registry was dropped rather than paid for with a
-                    <strong>29</strong>-service rebuild.</dd>
-                <dt>Stack</dt>
+                <dd>The browser page reused the proxy's existing account-access checks.</dd>
+                <dt>Built with</dt>
                 <dd>TypeScript, Express, Keycloak, PostgreSQL, Cloudflare Tunnel, Docker.</dd>
             </dl>
         </div>

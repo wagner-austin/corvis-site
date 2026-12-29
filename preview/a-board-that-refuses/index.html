@@ -25,24 +25,14 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">Many AI sessions coordinate through one append-only board, and
-               the board <strong>refuses what it cannot trust</strong>: a label that is not
-               yours, a closure with no result, a delivery claim with no commit, a session id
-               one keystroke from a real one. A surface that records is a log. One that
-               refuses is infrastructure.</p>
+            <p class="result">I built a board to record which coding agent held each task and what
+               it delivered. It checked session identity and required evidence when work was marked
+               complete. I am now using task timing to decide which parts of that coordination code
+               to replace with standard tools.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd><strong>78</strong> session labels wrote to the board in one week, editing
-                    shared trees, with no way to know who held what, who had read what, or
-                    whether a claimed result had happened.</dd>
                 <dt>Result</dt>
-                <dd>A Postgres queue and a session-stamped trail the application role cannot
-                    update or delete, typed refusals at the write path, a read receipt with
-                    no revoke.</dd>
-                <dt>Identity</dt>
-                <dd>One session, one label, forever. A relabel is refused. A session id one
-                    character from a known one is refused.</dd>
-                <dt>Stack</dt>
+                <dd>An append-only task history with session identity and evidence checks at the write boundary.</dd>
+                <dt>Built with</dt>
                 <dd>TypeScript, PostgreSQL with row-level security and per-role grants, an
                     MCP server the sessions call.</dd>
             </dl>

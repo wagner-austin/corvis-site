@@ -25,22 +25,14 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result"><strong>8</strong> research projects run on a shared university GPU
-               cluster through one tool that will not let a job be built if it would fail, and
-               can answer afterwards which job produced which artifact.</p>
+            <p class="result">I added checks to a Slurm submission tool for errors that otherwise
+               surfaced after a job reached the cluster, including missing inputs and unsuitable
+               resource requests. I also linked outputs to their jobs so I could trace a result back
+               to the run that produced it.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>UCI's HPC3 is a Slurm cluster with <strong>102 distinct users</strong> holding
-                    jobs when this was measured against it. Its expensive failure modes are
-                    invisible to the obvious check.</dd>
                 <dt>Result</dt>
-                <dd>Failure modes encoded as rules that execute rather than documentation
-                    somebody has to remember, so a job that would break one cannot be
-                    constructed.</dd>
-                <dt>Scale</dt>
-                <dd><strong>17,432</strong> lines of source against <strong>19,849</strong> lines
-                    of tests; <strong>15</strong> commands over one workspace document.</dd>
-                <dt>Stack</dt>
+                <dd>Preflight checks caught the specified submission errors, and output records identified the producing jobs.</dd>
+                <dt>Built with</dt>
                 <dd>Python, Slurm, containerised environments pinned by digest.</dd>
             </dl>
         </div>

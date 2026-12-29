@@ -25,26 +25,16 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I reverse-engineered the private protocol of an online game
-               that publishes no documentation, then built an instrument that keeps proving
-               the model is still right. It has since <strong>caught three of its own
-               conclusions being wrong</strong>, including the ending of its best result.</p>
+            <p class="result">My game-playing bot recorded 84 kills without a death in a 149-minute
+               session. I first wrote that it had run out of opponents. Reading the session log
+               showed that delayed responses and stale map data had made the bot's own account of
+               events unreliable.</p>
             <dl class="facts">
-                <dt>Problem</dt>
-                <dd>No documentation and an encrypted wire, with a key table derived per
-                    session from a value the server injects into the page.</dd>
                 <dt>Result</dt>
-                <dd><strong>32</strong> message types decoded, each pinned to a signature,
-                    driving an autonomous bot that plays full sessions.</dd>
-                <dt>Best session</dt>
-                <dd><strong>84 kills, 0 deaths, 149 minutes</strong>, unbroken. It ended
-                    because a fresh map held no affordable enemy.</dd>
-                <dt>Stack</dt>
+                <dd>Session records exposed stale map observations and replies arriving after the bot had quit.</dd>
+                <dt>Built with</dt>
                 <dd>Python, Playwright and the Chrome DevTools Protocol, a hierarchical
                     state machine, a simulated server.</dd>
-                <dt>Gate</dt>
-                <dd><strong>7,007</strong> tests at full statement and branch coverage, no
-                    mocks. A partial mutation sweep on top, not a standing check.</dd>
             </dl>
         </div>
     </div>
