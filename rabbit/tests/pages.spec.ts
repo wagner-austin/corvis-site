@@ -256,23 +256,14 @@ test("the TankPit page shows live status in the video without a second caption p
   );
 });
 
-const LEGACY_EM_DASH_PAGES = new Set([
-  "presentation/index.html",
-  "presentation/notes.html",
-  "rabbit/preview.html",
-  "sculc2026/index.html",
-  "tankpit/index.html",
-]);
-
 test("published pages contain no em dashes in document text, titles or descriptions", async ({ page }) => {
   const htmlFiles = globSync("**/*.html", { cwd: SITE_ROOT }).sort();
   expect(htmlFiles.length).toBeGreaterThan(0);
   for (const relative of htmlFiles) {
-    if (LEGACY_EM_DASH_PAGES.has(relative)) continue;
     const html = readFileSync(new URL(relative, SITE_ROOT), "utf8");
     const visible = await page.evaluate(source => {
       const doc = new DOMParser().parseFromString(source, "text/html");
-      for (const el of doc.querySelectorAll("script, style")) el.remove();
+      for (const el of doc.querySelectorAll("script, style, [data-keep-em-dash]")) el.remove();
       const title = doc.title;
       const description = doc.querySelector('meta[name="description"]')?.getAttribute("content") ?? "";
       const body = doc.body?.textContent ?? "";

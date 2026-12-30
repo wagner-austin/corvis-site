@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Formality and Honorifics in Kazakh — LSCI 169</title>
+<title>Formality and Honorifics in Kazakh (LSCI 169)</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap');
 
@@ -363,10 +363,12 @@
   .compare-card ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
   .compare-card ul li {
     font-size: 0.9rem; line-height: 1.45;
-    padding-left: 0.8rem; position: relative;
+    padding-left: 1.1rem; position: relative;
   }
   .compare-card ul li::before {
-    content: '—'; position: absolute; left: 0; color: var(--text-dim);
+    content: ''; position: absolute; left: 0.1rem; top: 0.45rem;
+    width: 5px; height: 5px; border-radius: 1px;
+    background: var(--text-dim); transform: rotate(45deg);
   }
   .compare-card .card-photo {
     width: 100%; height: 90px;
@@ -499,7 +501,7 @@
 
 <!-- Top bar -->
 <div class="topbar">
-  <div class="topbar-left">LSCI 169 — Japanese Sociolinguistics</div>
+  <div class="topbar-left">LSCI 169: Japanese Sociolinguistics</div>
   <div class="topbar-right">
     <span class="slide-counter" id="counter">1 / 10</span>
     <select class="theme-select" id="themeSelect" title="Switch theme">
@@ -535,8 +537,8 @@
       <p class="subtitle">Compared to Japanese Keigo</p>
       <div class="meta">
         <span class="meta-chip"><span class="dot"></span> Austin Wagner</span>
-        <span class="meta-chip"><span class="dot"></span> LSCI 169 — Japanese Sociolinguistics</span>
-        <span class="meta-chip"><span class="dot"></span> UC Irvine — Winter 2026</span>
+        <span class="meta-chip"><span class="dot"></span> LSCI 169: Japanese Sociolinguistics</span>
+        <span class="meta-chip"><span class="dot"></span> UC Irvine, Winter 2026</span>
       </div>
     </div>
   </div>
@@ -553,7 +555,7 @@
       <p class="slide-subtext">Connecting Japanese sociolinguistics to Turkic language research.</p>
 
       <ul class="bullets">
-        <li>This course covers Japanese keigo — three levels of honorific speech</li>
+        <li>This course covers Japanese keigo, three levels of honorific speech</li>
         <li>I also research Turkic languages at UCI, including a paper on mutual intelligibility across six Turkic languages (accepted at HSP 2026 and Tu+11 at MIT)</li>
         <li>Through that work, I noticed Kazakh has a pronoun-based formality system (сен/сіз) that parallels keigo</li>
         <li>Two unrelated languages, same question: how do you encode respect through speech?</li>
@@ -569,20 +571,20 @@
       </div>
       <span class="tag tag-blue">Kazakh Pronouns</span>
       <h2 class="slide-heading"><span class="num">02</span> Сен vs. Сіз</h2>
-      <p class="slide-subtext">Many languages split "you" into informal and formal — linguists call this the <strong>T-V distinction</strong> (Brown &amp; Gilman, 1960), named after Latin tu/vos. French has tu/vous, Spanish has tú/usted, German has du/Sie. Kazakh's version is sen/siz.</p>
+      <p class="slide-subtext">Many languages split "you" into informal and formal. Linguists call this the <strong>T-V distinction</strong> (Brown &amp; Gilman, 1960), named after Latin tu/vos. French has tu/vous, Spanish has tú/usted, German has du/Sie. Kazakh's version is sen/siz.</p>
 
       <div class="diagram-container">
         <svg viewBox="0 0 700 140" xmlns="http://www.w3.org/2000/svg">
           <rect x="5" y="10" width="310" height="120" rx="10" fill="none" stroke="var(--accent)" stroke-width="2"/>
           <text x="25" y="42" fill="var(--accent)" font-family="'Noto Serif',serif" font-size="26" font-weight="700">Сен</text>
-          <text x="100" y="42" fill="var(--svg-dim)" font-family="inherit" font-size="13">(sen) — informal</text>
+          <text x="100" y="42" fill="var(--svg-dim)" font-family="inherit" font-size="13">(sen): informal</text>
           <text x="25" y="68" fill="var(--svg-text)" font-family="inherit" font-size="12">&#x2192; Friends &amp; peers</text>
           <text x="25" y="88" fill="var(--svg-text)" font-family="inherit" font-size="12">&#x2192; Younger people</text>
           <text x="25" y="108" fill="var(--svg-text)" font-family="inherit" font-size="12">&#x2192; Close family</text>
           <text x="348" y="78" text-anchor="middle" fill="var(--svg-dim)" font-size="22">&#x27F7;</text>
           <rect x="385" y="10" width="310" height="120" rx="10" fill="none" stroke="var(--accent2)" stroke-width="2"/>
           <text x="405" y="42" fill="var(--accent2)" font-family="'Noto Serif',serif" font-size="26" font-weight="700">Сіз</text>
-          <text x="470" y="42" fill="var(--svg-dim)" font-family="inherit" font-size="13">(siz) — formal</text>
+          <text x="470" y="42" fill="var(--svg-dim)" font-family="inherit" font-size="13">(siz): formal</text>
           <text x="405" y="68" fill="var(--svg-text)" font-family="inherit" font-size="12">&#x2192; Elders</text>
           <text x="405" y="88" fill="var(--svg-text)" font-family="inherit" font-size="12">&#x2192; Strangers, bosses</text>
           <text x="405" y="108" fill="var(--svg-text)" font-family="inherit" font-size="12">&#x2192; Teachers, officials</text>
@@ -590,10 +592,10 @@
       </div>
 
       <ul class="bullets">
-        <li>The choice is based on <strong>age, social status, and closeness</strong> — and it's mandatory in every interaction</li>
-        <li>A younger person speaking to an older relative <strong>always</strong> uses сіз, even within the family — age hierarchy overrides closeness</li>
-        <li>In Japanese, family members typically use casual speech — in Kazakh, <strong>formality is mandatory regardless of intimacy</strong></li>
-        <li>Using the wrong form has <strong>real social consequences</strong> — it's not just grammar, it's a social statement</li>
+        <li>The choice is based on <strong>age, social status, and closeness,</strong> and it's mandatory in every interaction</li>
+        <li>A younger person speaking to an older relative <strong>always</strong> uses сіз, even within the family: age hierarchy overrides closeness</li>
+        <li>In Japanese, family members typically use casual speech. In Kazakh, <strong>formality is mandatory regardless of intimacy</strong></li>
+        <li>Using the wrong form has <strong>real social consequences:</strong> it's not just grammar, it's a social statement</li>
       </ul>
 
       <div class="cite">
@@ -611,7 +613,7 @@
       </div>
       <span class="tag tag-blue">Grammar</span>
       <h2 class="slide-heading"><span class="num">03</span> Verb Endings Change Too</h2>
-      <p class="slide-subtext">It's not just the pronoun — the entire verb conjugation shifts.</p>
+      <p class="slide-subtext">It's not just the pronoun: the entire verb conjugation shifts.</p>
 
       <div class="diagram-container">
         <svg viewBox="0 0 680 100" xmlns="http://www.w3.org/2000/svg">
@@ -628,21 +630,21 @@
       </div>
 
       <div class="example-block">
-        <div class="label">Japanese — Parallel structure</div>
-        <span class="jp">Casual:</span>&nbsp; "genki?" (元気？) — "Are you well?" <br>
-        <span class="jp">Polite:</span>&nbsp;&nbsp; "ogenki desu ka?" (お元気ですか？) — "Are you well?" (polite) <span class="dim">— teineigo (丁寧語 = polite speech)</span>
+        <div class="label">Japanese: Parallel structure</div>
+        <span class="jp">Casual:</span>&nbsp; "genki?" (元気？): "Are you well?" <br>
+        <span class="jp">Polite:</span>&nbsp;&nbsp; "ogenki desu ka?" (お元気ですか？): "Are you well?" (polite)<span class="dim">, teineigo (丁寧語 = polite speech)</span>
       </div>
 
       <ul class="bullets">
         <li>The verb ending changes from <strong>-сын (-syn)</strong> to <strong>-сыз (-syz)</strong> to match the formality of the pronoun</li>
-        <li>It goes further than verbs — even "with you" changes: <strong>сенімен</strong> (senimen, informal) vs. <strong>сізбен</strong> (sizben, formal). The whole sentence bends around the formality choice</li>
-        <li>Both Kazakh and Japanese are <strong>pro-drop</strong> — speakers often omit the pronoun entirely. But in Kazakh, the verb ending (-syn/-syz) still reveals your formality level. You can't hide the choice</li>
-        <li>Japanese parallel: casual <strong>"genki?"</strong> vs. polite <strong>"ogenki desu ka?"</strong> — polite form adds a respect prefix, a formal copula ("is"), and a question particle</li>
+        <li>It goes further than verbs. Even "with you" changes: <strong>сенімен</strong> (senimen, informal) vs. <strong>сізбен</strong> (sizben, formal). The whole sentence bends around the formality choice</li>
+        <li>Both Kazakh and Japanese are <strong>pro-drop:</strong> speakers often omit the pronoun entirely. But in Kazakh, the verb ending (-syn/-syz) still reveals your formality level. You can't hide the choice</li>
+        <li>Japanese parallel: casual <strong>"genki?"</strong> vs. polite <strong>"ogenki desu ka?".</strong> Polite form adds a respect prefix, a formal copula ("is"), and a question particle</li>
       </ul>
 
       <div class="cite">
-        <strong>[2]</strong> <a href="https://slaviccenters.duke.edu/sites/slaviccenters.duke.edu/files/file-attachments/kazakh-grammar.pdf" target="_blank">Dotton &amp; Wagner. "A Grammar of Kazakh."</a> — Verb conjugation paradigms.<br>
-        <strong>[3]</strong> <a href="https://kazakhtili.wordpress.com/2011/02/06/pronouns-possessive-pronouns-to-be-form-endings-in-kazakh/" target="_blank">"Kazakh Pronouns." <em>Kazakh Language for English Speakers.</em></a> — Agreement patterns.
+        <strong>[2]</strong> <a href="https://slaviccenters.duke.edu/sites/slaviccenters.duke.edu/files/file-attachments/kazakh-grammar.pdf" target="_blank">Dotton &amp; Wagner. "A Grammar of Kazakh."</a> Verb conjugation paradigms.<br>
+        <strong>[3]</strong> <a href="https://kazakhtili.wordpress.com/2011/02/06/pronouns-possessive-pronouns-to-be-form-endings-in-kazakh/" target="_blank">"Kazakh Pronouns." <em>Kazakh Language for English Speakers.</em></a> Agreement patterns.
       </div>
     </div>
   </div>
@@ -666,9 +668,9 @@
             Kazakh Titles
           </h3>
           <ul>
-            <li><strong>Аға (Aga)</strong> — respected older male</li>
-            <li><strong>Апай (Apay)</strong> — respected older female</li>
-            <li><strong>Құрметті (Qurmetti)</strong> — "respected" (formal speeches, letters)</li>
+            <li><strong>Аға (Aga)</strong>: respected older male</li>
+            <li><strong>Апай (Apay)</strong>: respected older female</li>
+            <li><strong>Құрметті (Qurmetti)</strong>: "respected" (formal speeches, letters)</li>
           </ul>
         </div>
         <div class="compare-card japanese">
@@ -678,16 +680,16 @@
             Japanese Titles
           </h3>
           <ul>
-            <li><strong>-san</strong> — general polite (like "Mr./Ms.")</li>
-            <li><strong>-sama</strong> — very formal / customers</li>
-            <li><strong>-sensei</strong> — teacher / doctor</li>
+            <li><strong>-san</strong>: general polite (like "Mr./Ms.")</li>
+            <li><strong>-sama</strong>: very formal / customers</li>
+            <li><strong>-sensei</strong>: teacher / doctor</li>
           </ul>
         </div>
       </div>
 
       <div class="cite">
         <strong>[4]</strong> <a href="https://www.azbyka.kz/national-features-speech-etiquette-kazakh-russian-english" target="_blank">Amanbaeva, Ayym. "National Features of Speech Etiquette." <em>Azbuka.kz.</em></a><br>
-        <strong>[5]</strong> <a href="https://www.languagesgulper.com/eng/Kazakh.html" target="_blank">"Kazakh Language." <em>Languages Gulper.</em></a> — Forms of address overview.
+        <strong>[5]</strong> <a href="https://www.languagesgulper.com/eng/Kazakh.html" target="_blank">"Kazakh Language." <em>Languages Gulper.</em></a> Forms of address overview.
       </div>
     </div>
   </div>
@@ -696,11 +698,11 @@
   <div class="slide" data-slide="5">
     <div class="slide-inner">
       <div class="slide-image-area">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Kazakh_yurt_in_Bayan-Olgii%2C_Mongolia_2009.jpg" alt="Traditional Kazakh yurt — social gatherings happen here">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Kazakh_yurt_in_Bayan-Olgii%2C_Mongolia_2009.jpg" alt="Traditional Kazakh yurt (social gatherings happen here)">
       </div>
       <span class="tag tag-blue">Social Ritual</span>
-      <h2 class="slide-heading"><span class="num">05</span> Сенделесейік — Permission to Be Informal</h2>
-      <p class="slide-subtext">An explicit invitation to drop formality — unique to Kazakh.</p>
+      <h2 class="slide-heading"><span class="num">05</span> Сенделесейік: Permission to Be Informal</h2>
+      <p class="slide-subtext">An explicit invitation to drop formality, unique to Kazakh.</p>
 
       <div class="diagram-container">
         <svg viewBox="0 0 700 130" xmlns="http://www.w3.org/2000/svg">
@@ -725,14 +727,14 @@
       </div>
 
       <ul class="bullets">
-        <li>When two strangers meet, they <strong>default to сіз</strong> — formality is the safe starting point</li>
-        <li>The <strong>older or higher-status person</strong> initiates the switch — it's never presumed by the younger person</li>
-        <li>This is an <strong>explicit, spoken moment</strong> — a social ritual that marks a change in the relationship</li>
-        <li>Japanese has no equivalent — the shift from keigo to casual happens <strong>gradually</strong>, without a single defining moment</li>
+        <li>When two strangers meet, they <strong>default to сіз:</strong> formality is the safe starting point</li>
+        <li>The <strong>older or higher-status person</strong> initiates the switch. It's never presumed by the younger person</li>
+        <li>This is an <strong>explicit, spoken moment,</strong> a social ritual that marks a change in the relationship</li>
+        <li>Japanese has no equivalent: the shift from keigo to casual happens <strong>gradually</strong>, without a single defining moment</li>
       </ul>
 
       <div class="cite">
-        <strong>[4]</strong> <a href="https://www.azbyka.kz/national-features-speech-etiquette-kazakh-russian-english" target="_blank">Amanbaeva. "National Features of Speech Etiquette." <em>Azbuka.kz.</em></a> — The сенделесейік ritual.
+        <strong>[4]</strong> <a href="https://www.azbyka.kz/national-features-speech-etiquette-kazakh-russian-english" target="_blank">Amanbaeva. "National Features of Speech Etiquette." <em>Azbuka.kz.</em></a> The сенделесейік ritual.
       </div>
     </div>
   </div>
@@ -766,21 +768,21 @@
           <text x="435" y="87" text-anchor="middle" fill="var(--svg-text)" font-family="'Noto Serif',serif" font-size="13">&#x2717; iku ("to go")</text>
           <text x="500" y="87" fill="var(--svg-dim)" font-size="16">&#x2192;</text>
           <rect x="515" y="68" width="165" height="28" rx="4" fill="var(--accent2-bg)" stroke="var(--accent2)" stroke-width="1"/>
-          <text x="598" y="87" text-anchor="middle" fill="var(--svg-text)" font-family="'Noto Serif',serif" font-size="13">&#x2713; irasshaimasu ("to go" — honorific)</text>
+          <text x="598" y="87" text-anchor="middle" fill="var(--svg-text)" font-family="'Noto Serif',serif" font-size="13">&#x2713; irasshaimasu ("to go", honorific)</text>
           <text x="530" y="120" text-anchor="middle" fill="var(--svg-dim)" font-family="inherit" font-size="11" font-style="italic">Dropping keigo = rude, unprofessional</text>
         </svg>
       </div>
 
       <ul class="bullets">
-        <li>In Kazakh, using sen with an elder <strong>cannot be walked back</strong> — the offense is in the pronoun itself, not the tone</li>
-        <li>In Japanese, the wrong register with a client can cost a business deal — companies train employees specifically on keigo</li>
-        <li>Key difference: Kazakh errors are <strong>binary</strong> (you picked the wrong pronoun) — Japanese errors are <strong>gradient</strong> (you used the wrong level of politeness)</li>
-        <li>Both systems punish socially, not grammatically — the sentence is still "correct," but the relationship is damaged</li>
+        <li>In Kazakh, using sen with an elder <strong>cannot be walked back:</strong> the offense is in the pronoun itself, not the tone</li>
+        <li>In Japanese, the wrong register with a client can cost a business deal. Companies train employees specifically on keigo</li>
+        <li>Key difference: Kazakh errors are <strong>binary</strong> (you picked the wrong pronoun). Japanese errors are <strong>gradient</strong> (you used the wrong level of politeness)</li>
+        <li>Both systems punish socially, not grammatically: the sentence is still "correct," but the relationship is damaged</li>
       </ul>
 
       <div class="cite">
-        <strong>[2]</strong> <a href="https://slaviccenters.duke.edu/sites/slaviccenters.duke.edu/files/file-attachments/kazakh-grammar.pdf" target="_blank">Dotton &amp; Wagner. "A Grammar of Kazakh."</a> — Social implications of pronoun misuse.<br>
-        <strong>[4]</strong> <a href="https://www.azbyka.kz/national-features-speech-etiquette-kazakh-russian-english" target="_blank">Amanbaeva. "Speech Etiquette." <em>Azbuka.kz.</em></a> — Formality violations.
+        <strong>[2]</strong> <a href="https://slaviccenters.duke.edu/sites/slaviccenters.duke.edu/files/file-attachments/kazakh-grammar.pdf" target="_blank">Dotton &amp; Wagner. "A Grammar of Kazakh."</a> Social implications of pronoun misuse.<br>
+        <strong>[4]</strong> <a href="https://www.azbyka.kz/national-features-speech-etiquette-kazakh-russian-english" target="_blank">Amanbaeva. "Speech Etiquette." <em>Azbuka.kz.</em></a> Formality violations.
       </div>
     </div>
   </div>
@@ -793,50 +795,50 @@
         <img src="https://upload.wikimedia.org/wikipedia/commons/b/ba/Japanese-Calligraphy-art.jpg" alt="Japanese calligraphy">
       </div>
       <span class="tag tag-blue">Analysis</span>
-      <h2 class="slide-heading"><span class="num">07</span> Kazakh vs. Japanese — Side by Side</h2>
-      <p class="slide-subtext">The T-V distinction (Brown &amp; Gilman, 1960) describes languages with two pronouns for "you" — informal (T) and formal (V), like French tu/vous, Spanish tú/usted, or Kazakh sen/siz. Japanese takes a fundamentally different approach — no pronoun switch at all.</p>
+      <h2 class="slide-heading"><span class="num">07</span> Kazakh vs. Japanese: Side by Side</h2>
+      <p class="slide-subtext">The T-V distinction (Brown &amp; Gilman, 1960) describes languages with two pronouns for "you": informal (T) and formal (V), like French tu/vous, Spanish tú/usted, or Kazakh sen/siz. Japanese takes a fundamentally different approach: no pronoun switch at all.</p>
 
       <div class="compare-grid">
         <div class="compare-card kazakh">
           <h3>
             <img class="card-flag" src="https://upload.wikimedia.org/wikipedia/commons/d/d3/Flag_of_Kazakhstan.svg" alt="KZ">
-            Kazakh — T-V System
+            Kazakh: T-V System
           </h3>
           <ul>
             <li><strong>Where formality lives:</strong> in the pronoun (sen/siz) and verb ending (-syn/-syz)</li>
-            <li><strong>How many levels:</strong> two — informal or formal, nothing in between</li>
+            <li><strong>How many levels:</strong> two (informal or formal, nothing in between)</li>
             <li><strong>What determines it:</strong> age and status, mostly fixed for life</li>
             <li><strong>How it switches:</strong> explicit ritual (сенделесейік), initiated by the elder</li>
-            <li><strong>Family speech:</strong> siz required with older relatives — age always outranks closeness</li>
-            <li><strong>Pronoun dropping:</strong> Kazakh is pro-drop — you can omit the pronoun, but the verb ending still exposes your formality choice</li>
+            <li><strong>Family speech:</strong> siz required with older relatives. Age always outranks closeness</li>
+            <li><strong>Pronoun dropping:</strong> Kazakh is pro-drop. You can omit the pronoun, but the verb ending still exposes your formality choice</li>
           </ul>
         </div>
         <div class="compare-card japanese">
           <h3>
             <img class="card-flag" src="https://upload.wikimedia.org/wikipedia/commons/9/9e/Flag_of_Japan.svg" alt="JP">
-            Japanese — Keigo System
+            Japanese: Keigo System
           </h3>
           <ul>
-            <li><strong>Where formality lives:</strong> in verb forms, vocabulary, and prefixes — not pronouns</li>
-            <li><strong>How many levels:</strong> three — teineigo (polite), kenjōgo (humble self), sonkeigo (elevate others)</li>
+            <li><strong>Where formality lives:</strong> in verb forms, vocabulary, and prefixes, not pronouns</li>
+            <li><strong>How many levels:</strong> three: teineigo (polite), kenjōgo (humble self), sonkeigo (elevate others)</li>
             <li><strong>What determines it:</strong> uchi/soto (in-group vs. out-group), shifts by context</li>
-            <li><strong>How it switches:</strong> gradual — no single moment, just slowly becomes more casual</li>
-            <li><strong>Family speech:</strong> casual is normal — intimacy overrides hierarchy at home</li>
-            <li><strong>Pronoun dropping:</strong> also pro-drop — pronouns are rarely used, but the verb form always signals your register</li>
+            <li><strong>How it switches:</strong> gradual (no single moment, just slowly becomes more casual)</li>
+            <li><strong>Family speech:</strong> casual is normal. Intimacy overrides hierarchy at home</li>
+            <li><strong>Pronoun dropping:</strong> also pro-drop. Pronouns are rarely used, but the verb form always signals your register</li>
           </ul>
         </div>
       </div>
 
       <div style="margin-top: 0.8rem;">
-        <p style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.4rem;">Turkish has the same sen/siz system — both are Turkic languages:</p>
+        <p style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.4rem;">Turkish has the same sen/siz system (both are Turkic languages):</p>
         <div style="position: relative; width: 100%; padding-bottom: 56.25%; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--card-border);">
           <iframe src="https://www.youtube.com/embed/EkIPDMeAYJ4?start=167" title="Turkish sen/siz formality video" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
       </div>
 
       <div class="cite">
-        <strong>[1]</strong> <a href="https://en.wikipedia.org/wiki/T%E2%80%93V_distinction" target="_blank">"T-V Distinction." <em>Wikipedia.</em></a> — Brown &amp; Gilman's framework.<br>
-        <strong>[2]</strong> <a href="https://slaviccenters.duke.edu/sites/slaviccenters.duke.edu/files/file-attachments/kazakh-grammar.pdf" target="_blank">Dotton &amp; Wagner. "A Grammar of Kazakh."</a> — Structural comparison.
+        <strong>[1]</strong> <a href="https://en.wikipedia.org/wiki/T%E2%80%93V_distinction" target="_blank">"T-V Distinction." <em>Wikipedia.</em></a> Brown &amp; Gilman's framework.<br>
+        <strong>[2]</strong> <a href="https://slaviccenters.duke.edu/sites/slaviccenters.duke.edu/files/file-attachments/kazakh-grammar.pdf" target="_blank">Dotton &amp; Wagner. "A Grammar of Kazakh."</a> Structural comparison.
       </div>
     </div>
   </div>
@@ -853,11 +855,11 @@
       <p class="slide-subtext">Two unrelated languages, two different mechanisms, one shared insight.</p>
 
       <ul class="bullets">
-        <li>Kazakh and Japanese are <strong>typologically unrelated</strong> — different language families, different regions, no historical contact</li>
+        <li>Kazakh and Japanese are <strong>typologically unrelated:</strong> different language families, different regions, no historical contact</li>
         <li>Yet both independently developed grammatical systems that force speakers to <strong>calculate social position before every sentence</strong></li>
-        <li>Kazakh chose the <strong>pronoun</strong> as the carrier of respect — a single binary choice that reshapes the whole sentence</li>
-        <li>Japanese chose the <strong>verb and vocabulary</strong> — a multi-layered system where the same idea can be said dozens of different ways depending on who's listening</li>
-        <li>This suggests that encoding respect in grammar isn't a quirk of one culture — it's a <strong>recurring human solution</strong> to the problem of navigating social hierarchy through speech</li>
+        <li>Kazakh chose the <strong>pronoun</strong> as the carrier of respect, a single binary choice that reshapes the whole sentence</li>
+        <li>Japanese chose the <strong>verb and vocabulary,</strong> a multi-layered system where the same idea can be said dozens of different ways depending on who's listening</li>
+        <li>This suggests that encoding respect in grammar isn't a quirk of one culture. It's a <strong>recurring human solution</strong> to the problem of navigating social hierarchy through speech</li>
       </ul>
 
       <div class="ornament" style="margin-top:1.2rem;">

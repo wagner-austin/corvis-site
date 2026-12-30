@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=1024, viewport-fit=cover, user-scalable=yes">
-    <title>SCULC 2026 — Quantifying Mutual Intelligibility Using Language Models</title>
+    <title>SCULC 2026: Quantifying Mutual Intelligibility Using Language Models</title>
     <link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
     <style>
         .header { padding: 2.5rem 2rem; }
@@ -154,11 +154,11 @@
 </head>
 <body class="banner">
     <div class="header">
-        <div class="venue">SCULC 2026 &mdash; Southern California Undergraduate Linguistics Conference</div>
+        <div class="venue">SCULC 2026: Southern California Undergraduate Linguistics Conference</div>
         <h1>Quantifying Mutual Intelligibility Using Language Models: Evidence from Turkic Languages</h1>
         <div class="authors">Moldir Baidildinova, Shiva Upadhye, Austin Wagner, Connor Mayer, Richard Futrell</div>
         <div class="header-bottom">
-            <span class="affiliation">University of California, Irvine &mdash; Department of Language Science</span>
+            <span class="affiliation">University of California, Irvine, Department of Language Science</span>
         </div>
     </div>
 
@@ -166,7 +166,7 @@
         <a href="https://austinwagner.org" class="back-link">&larr; austinwagner.org</a>
         <div class="poster-embed">
             <a href="poster.pdf" target="_blank" title="Click to open full PDF">
-                <img src="poster.png" alt="Research Poster — Quantifying Mutual Intelligibility Using Language Models">
+                <img src="poster.png" alt="Research Poster: Quantifying Mutual Intelligibility Using Language Models">
             </a>
         </div>
 
@@ -175,7 +175,7 @@
             <div class="abstract">
                 <p>Mutual intelligibility, the degree to which speakers of one language can understand another without prior study, varies across the Turkic language family due to shared vocabulary, sound systems, and grammatical structure. Kazakh and Kyrgyz, both members of the Kipchak branch, share roughly 91% of their core vocabulary, while Kazakh and Turkish share only 60&ndash;65%. Traditional methods for measuring mutual intelligibility rely on hand-curated word lists or large-scale comprehension tests that are either too coarse-grained or too expensive to scale (Gooskens &amp; van Heuven, 2021). This study asks whether computational language models, trained only on phonetic representations of text, can capture these known patterns of cross-linguistic similarity.</p>
 
-                <p>A key challenge in comparing Turkic languages computationally is that they use different writing systems&mdash;Cyrillic, Latin, and Arabic script&mdash;making direct textual comparison unreliable. To address this, all text data was converted into the International Phonetic Alphabet (IPA) using language-specific transliteration rules developed for nine Turkic languages: Kazakh, Kyrgyz, Turkish, Azerbaijani, Uzbek, Turkmen, Uyghur, Tatar, and Bashkir (McCollum &amp; Chen, 2021; McCollum, 2020; Zimmer &amp; Orgun, 1992). This standardized phonetic representation allows comparison based on how languages sound rather than how they are written.</p>
+                <p>A key challenge in comparing Turkic languages computationally is that they use different writing systems (Cyrillic, Latin, and Arabic script), making direct textual comparison unreliable. To address this, all text data was converted into the International Phonetic Alphabet (IPA) using language-specific transliteration rules developed for nine Turkic languages: Kazakh, Kyrgyz, Turkish, Azerbaijani, Uzbek, Turkmen, Uyghur, Tatar, and Bashkir (McCollum &amp; Chen, 2021; McCollum, 2020; Zimmer &amp; Orgun, 1992). This standardized phonetic representation allows comparison based on how languages sound rather than how they are written.</p>
 
                 <p>Character-level LSTM language models (Hochreiter &amp; Schmidhuber, 1997) were trained on IPA-transcribed text from each language. To measure mutual intelligibility, a model trained on one language was fine-tuned on a related language, and cross-lingual transfer loss was computed. A model that finds a related language less surprising is effectively recognizing greater similarity between the two languages. This transfer loss metric serves as a continuous, reproducible proxy for mutual intelligibility.</p>
 
