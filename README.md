@@ -12,6 +12,17 @@ Public dashboard collection hosted at [austinwagner.org](https://austinwagner.or
 | [ICS 5 Field Trips](ics5/) | UC Irvine ICS 5 sustainability field trip information | Manual |
 | [Rabbit](rabbit/) | ASCII art animation engine with interactive bunny character | Manual |
 
+## Reuse the theme
+Link the stylesheet once, including on subdomains. Set `data-theme="inverted"` to reverse the gradient and lighten the bird. Keep text in panels.
+```html
+<!doctype html><html lang="en" data-theme="light">
+<meta charset="utf-8"><meta name="viewport" content="width=1200"><title>Field notes</title>
+<link rel="stylesheet" href="https://austinwagner.org/assets/site.css">
+<body><main class="page"><header class="header"><img class="hero-bird" src="https://austinwagner.org/assets/hero.webp" alt=""><h1>Field notes</h1></header>
+<div class="container"><nav class="tabs"><a class="tab" aria-current="page" href="/">Notes</a></nav>
+<section class="panel"><a class="chip" href="/">Home</a></section></div></main></body></html>
+```
+
 ## Build and preview
 
 Use Node 24, npm, rsync, Make and Python 3.12 with uv. From a clean checkout run

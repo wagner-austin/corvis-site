@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test("the published preview loads every configured sprite", async ({ page }) => {
@@ -40,4 +41,37 @@ test("every sitemap address is staged and returns 200", async ({ page, request }
       expect(index.status(), address).toBe(200);
     }
   }
+});
+
+test("the README example loads the complete theme across origins", async ({ page, baseURL }, testInfo) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+  const example = readme.match(/```html\n([\s\S]*?)\n```/u)?.[1];
+  if (!example || !baseURL) throw new Error("Missing theme example or site URL");
+  const reader = new URL("/robots.txt", baseURL);
+  reader.hostname = "localhost";
+  expect(reader.origin).not.toBe(new URL(baseURL).origin);
+  await page.goto(reader.href);
+  await page.setContent(example.replaceAll("https://austinwagner.org", baseURL));
+  await expect(page.locator("link[rel=stylesheet]")).toHaveCount(1);
+  await expect(page.locator("link[rel=stylesheet]")).toHaveAttribute("href", baseURL + "/assets/site.css");
+  await expect(page.locator(".hero-bird")).toHaveJSProperty("complete", true);
+  expect(await page.locator(".hero-bird").evaluate(el => el instanceof HTMLImageElement && el.naturalWidth > 0)).toBe(true);
+  await expect(page.locator(".page")).toHaveCSS("background-image", /linear-gradient.*79%/);
+  await expect(page.locator(".tabs")).toHaveCSS("display", "flex");
+  await expect(page.locator(".tab")).toHaveCSS("background-color", "rgb(0, 100, 164)");
+  await expect(page.locator(".chip")).toHaveCSS("color", "rgb(0, 61, 102)");
+  const panel = page.locator(".panel");
+  await expect(panel).toHaveCSS("background-image", /linear-gradient/);
+  const gradient = await page.locator(".page").evaluate(el => getComputedStyle(el).backgroundImage);
+  await page.locator("html").evaluate(el => el.setAttribute("data-theme", "inverted"));
+  await expect(page.locator(".page")).toHaveCSS("background-image", gradient.replace("linear-gradient(", "linear-gradient(to top, "));
+  await expect(page.locator(".hero-bird")).toHaveCSS("filter", "invert(1)");
+  await expect(page.locator(".header h1")).toHaveCSS("color", "rgb(243, 244, 246)");
+  await expect(page.locator(".tab")).toHaveCSS("background-color", "rgb(243, 244, 246)");
+  await expect(page.locator(".tab")).toHaveCSS("color", "rgb(10, 10, 10)");
+  await expect(page.locator(".chip")).toHaveCSS("background-color", "rgba(10, 10, 10, 0.8)");
+  await expect(panel).toHaveCSS("background-image", /to top, rgba\(10, 10, 10,/);
+  await expect(panel).toHaveCSS("color", "rgb(243, 244, 246)");
+  await testInfo.attach("inverted", { body: await page.screenshot(), contentType: "image/png" });
 });
