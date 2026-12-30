@@ -1,0 +1,13 @@
+{
+  "extends": ["html-validate:standard"],
+  "elements": [
+    "html5",
+    {
+      "iframe": {
+        "attributes": {
+          "scrolling": { "deprecated": false }
+        }
+      }
+    }
+  ]
+}

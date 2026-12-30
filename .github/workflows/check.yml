@@ -14,20 +14,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-        with:
-          python-version: "3.12"
-          enable-cache: true
-      - run: make lint
-      - run: make test
-
   pages:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: read
@@ -39,9 +28,10 @@ jobs:
           cache: npm
           cache-dependency-path: rabbit/package-lock.json
       - run: make pages
+      - run: make lint
       - run: npx playwright install --with-deps chromium
         working-directory: rabbit
-      - run: npm --prefix rabbit run test:pages
+      - run: make test
       - run: du -ab _site | sort -n
       - uses: actions/configure-pages@v6
         if: github.ref == 'refs/heads/main'
@@ -50,7 +40,7 @@ jobs:
 
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: [check, pages]
+    needs: [pages]
     runs-on: ubuntu-latest
     permissions:
       pages: write

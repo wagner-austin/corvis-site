@@ -25,16 +25,17 @@ Link the stylesheet once, including on subdomains. Set `data-theme="inverted"` t
 
 ## Build and preview
 
-Use Node 24, npm, rsync, Make and Python 3.12 with uv. From a clean checkout run
+Use Node 24, npm, rsync and Make. From a clean checkout run
 
 ```sh
 make pages
-(cd rabbit && npx playwright install chromium && npm run test:pages)
+(cd rabbit && npx playwright install chromium)
+make lint test
 python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```
 
-Open [the local site](http://127.0.0.1:8000/). The build expects a fresh `_site` directory.
-Run `make check` for the site tests. See [Rabbit](rabbit/README.md) for sprite generation and engine development.
+Open [the local site](http://127.0.0.1:8000/).
+Run `make check` to build, lint and test the site. See [Rabbit](rabbit/README.md) for sprite generation and engine development.
 
 ## Publishing
 
