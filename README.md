@@ -12,93 +12,25 @@ Public dashboard collection hosted at [austinwagner.org](https://austinwagner.or
 | [ICS 5 Field Trips](ics5/) | UC Irvine ICS 5 sustainability field trip information | Manual |
 | [Rabbit](rabbit/) | ASCII art animation engine with interactive bunny character | Manual |
 
-## Project Structure
+## Build and preview
 
-```
-Dashboards/
-├── index.html                  # Main landing page
-├── pyproject.toml              # uv dependencies
-│
-├── doc-search/                 # California public-records search tool
-│   └── index.html              # Search interface
-│
-├── sculc2026/                  # SCULC 2026 conference presentation
-│   └── index.html              # Quantifying Mutual Intelligibility Using Language Models
-│
-├── presentation/               # LSCI 169 coursework
-│   └── index.html              # Formality and Honorifics in Kazakh
-│
-├── rabbit/                     # ASCII animation engine
-│   ├── src/                    # TypeScript source
-│   ├── tools/                  # GIF to ASCII converter
-│   └── index.html              # Interactive animation
-│
-├── ics5/                       # ICS 5 field trip dashboard
-│   └── index.html              # Field trip options
-│
-└── .github/workflows/          # GitHub Actions
-    └── check.yml               # Lint and test on push / PR
+Use Node 24, npm, rsync, Make and Python 3.12 with uv. From a clean checkout run
+
+```sh
+make pages
+(cd rabbit && npx playwright install chromium && npm run test:pages)
+python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```
 
-## Setup
+Open [the local site](http://127.0.0.1:8000/). The build expects a fresh `_site` directory.
+Run `make check` for the site tests. See [Rabbit](rabbit/README.md) for sprite generation and engine development.
 
-```bash
-make check
-```
+## Publishing
 
-### Rabbit (TypeScript/Node.js)
-
-```bash
-cd rabbit
-npm install
-npm run build
-```
-
-## Usage
-
-### Rabbit
-
-```bash
-cd rabbit
-
-# Development
-npm run dev
-
-# Build
-npm run build
-
-# Run tests
-npm test
-
-# Generate sprites from GIFs
-python -m scripts.generate_sprites
-```
-
-## Development
-
-### Linting and Testing
-
-```bash
-# In rabbit directory
-make check    # Run all linters and tests
-make test     # Vitest + pytest with coverage
-make build    # Generate sprites and compile
-```
-
-### Local Preview
-
-```bash
-python -m http.server 8000
-# Visit http://localhost:8000
-```
-
-## Technologies
-
-- **Python 3.11+** with uv for dependency management
-- **TypeScript/Node.js** for Rabbit animation engine
-- **Playwright** for browser tests
-- **GitHub Actions** for linting and tests
-- **GitHub Pages** for static site hosting
+GitHub Actions compiles the checked-in TypeScript sprites and bundles the engine.
+It tests the staged site in Chromium before deploying from `main`. The browser loads
+`rabbit/dist/sprites/` and `rabbit/bundle/` directly from the artifact. Both directories are ignored by Git.
+Include new public directories in the `pages` target.
 
 ## License
 

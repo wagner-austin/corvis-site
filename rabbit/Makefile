@@ -7,14 +7,14 @@ PYTHON := python3
 .PHONY: lint format test check build clean dev
 
 lint:
+	npm ci
+	npm run bundle
 	uv sync --locked
 	uv run --no-sync python -m scripts.guard
 	uv run --no-sync ruff check scripts tests tools
 	uv run --no-sync ruff format --check scripts tests tools
 	uv run --no-sync mypy scripts tests tools
-	npm install
 	npm run lint
-	npx tsc --noEmit
 
 format:
 	uv sync --locked
@@ -37,7 +37,7 @@ build:
 	npm run bundle
 
 clean:
-	$(PYTHON) -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('dist', 'node_modules', '.venv')]"
+	$(PYTHON) -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('dist', 'bundle', 'node_modules', '.venv')]"
 	$(PYTHON) -c "import pathlib; pathlib.Path('.coverage').unlink(missing_ok=True)"
 
 # A server already on 5173 makes http.server refuse the port by name; this

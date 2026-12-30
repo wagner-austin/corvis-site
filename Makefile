@@ -25,3 +25,12 @@ test:
 
 check: lint test
 	@echo "=== ALL CHECKS PASSED ==="
+
+.PHONY: pages
+pages:
+	npm --prefix rabbit ci
+	npm --prefix rabbit run bundle
+	mkdir _site
+	rsync -rR CNAME *.html *.txt sitemap.xml assets/*.css assets/hero.webp \
+		doc-search flock-investigation ics5 presentation preview sculc2026 tankpit \
+		rabbit/*.html rabbit/config.json rabbit/audio rabbit/bundle rabbit/dist/sprites _site/
