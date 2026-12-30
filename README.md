@@ -17,7 +17,7 @@ Link the stylesheet once, including on subdomains. Set `data-theme="inverted"` t
 ```html
 <!doctype html><html lang="en" data-theme="light">
 <meta charset="utf-8"><meta name="viewport" content="width=1200"><title>Field notes</title>
-<link rel="stylesheet" href="https://austinwagner.org/assets/site.css">
+<link rel="stylesheet" href="https://austinwagner.org/assets/site.css?v=5ee4858d">
 <body><main class="page"><header class="header"><img class="hero-bird" src="https://austinwagner.org/assets/hero.webp" alt=""><h1>Field notes</h1></header>
 <div class="container"><nav class="tabs"><a class="tab" aria-current="page" href="/">Notes</a></nav>
 <section class="panel"><a class="chip" href="/">Home</a></section></div></main></body></html>
@@ -42,6 +42,7 @@ GitHub Actions compiles the checked-in TypeScript sprites and bundles the engine
 It tests the staged site in Chromium before deploying from `main`. The browser loads
 `rabbit/dist/sprites/` and `rabbit/bundle/` directly from the artifact. Both directories are ignored by Git.
 Include new public directories in the `pages` target.
+When editing theme CSS, refresh the `?v=` values with the first eight SHA-256 digits of each file. Update imports first, then the site.css links here and in HTML.
 
 ## License
 

@@ -1,6 +1,6 @@
-@import "tokens.css";
-@import "home.css";
-@import "article.css";
+@import "tokens.css?v=2f1fca80";
+@import "home.css?v=fb0bbf1c";
+@import "article.css?v=328b4377";
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {

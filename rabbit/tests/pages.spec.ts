@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { globSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test("the published preview loads every configured sprite", async ({ page }) => {
@@ -52,9 +53,27 @@ test("the README example loads the complete theme across origins", async ({ page
   reader.hostname = "localhost";
   expect(reader.origin).not.toBe(new URL(baseURL).origin);
   await page.goto(reader.href);
+  const styles: string[] = [];
+  page.on("request", request => styles.push(request.url()));
   await page.setContent(example.replaceAll("https://austinwagner.org", baseURL));
   await expect(page.locator("link[rel=stylesheet]")).toHaveCount(1);
-  await expect(page.locator("link[rel=stylesheet]")).toHaveAttribute("href", baseURL + "/assets/site.css");
+  for (const file of ["site", "tokens", "home", "article"]) {
+    const path = "/assets/" + file + ".css";
+    const bytes = readFileSync(new URL("../../_site" + path, import.meta.url));
+    const version = createHash("sha256").update(bytes).digest("hex").slice(0, 8);
+    const href = path + "?v=" + version;
+    expect(styles).toContain(baseURL + href);
+    if (file !== "site") continue;
+    const root = new URL("../../_site/", import.meta.url);
+    for (const name of globSync("**/*.html", { cwd: root })) {
+      const html = readFileSync(new URL(name, root), "utf8");
+      const links = await page.evaluate(source => {
+        const doc = new DOMParser().parseFromString(source, "text/html");
+        return Array.from(doc.querySelectorAll('link[href*="site.css"]'), link => link.getAttribute("href"));
+      }, html);
+      for (const link of links) expect(link, name).toBe(href);
+    }
+  }
   await expect(page.locator(".hero-bird")).toHaveJSProperty("complete", true);
   expect(await page.locator(".hero-bird").evaluate(el => el instanceof HTMLImageElement && el.naturalWidth > 0)).toBe(true);
   await expect(page.locator(".page")).toHaveCSS("background-image", /linear-gradient.*79%/);
