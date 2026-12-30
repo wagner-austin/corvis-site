@@ -33,7 +33,7 @@ check: lint test
 
 build:
 	uv sync --locked
-	uv run --no-sync python scripts/generate_sprites.py
+	uv run --no-sync python -m scripts.generate_sprites
 	npm run bundle
 
 clean:

@@ -71,7 +71,7 @@ npm run build
 npm test
 
 # Generate sprites from GIFs
-python scripts/generate_sprites.py
+python -m scripts.generate_sprites
 ```
 
 ## Development
