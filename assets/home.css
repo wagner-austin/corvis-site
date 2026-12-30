@@ -13,8 +13,7 @@
 .home .header { max-width: 1200px; margin: 0 auto; }
 .home .hero-text { min-width: 0; padding-right: 1rem; }
 .home .block { margin-bottom: 3rem; }
-.home .work, .home .dashboards { list-style: none; display: grid; gap: 1rem; }
-.home .dashboards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home .work { list-style: none; display: grid; gap: 1rem; }
 .home .panel, .home .worklead-panel, .home details.workcat > summary {
     padding: 1.25rem 1.5rem;
 }
@@ -22,7 +21,7 @@
 .home .panel p { color: var(--gray-800); font-size: 1rem; line-height: 1.65; }
 .home .panel p + p { margin-top: 1rem; }
 .home .work p { max-width: 70ch; }
-.home .work h3, .home .dashboards h3 {
+.home a.panel h3 {
     font-size: 1.15rem; font-weight: 600; margin-bottom: .5rem; line-height: 1.4;
 }
 .home a.panel {

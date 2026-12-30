@@ -4,19 +4,19 @@
 SHELL := /bin/sh
 .SHELLFLAGS := -eu -c
 
-.PHONY: lint format test check generate
+.PHONY: lint format test check
 
 lint:
 	uv sync --locked
 	uv run --no-sync python -m scripts.guard
-	uv run --no-sync ruff check asuci scripts tests
-	uv run --no-sync ruff format --check asuci scripts tests
+	uv run --no-sync ruff check scripts tests
+	uv run --no-sync ruff format --check scripts tests
 	uv run --no-sync mypy
 
 format:
 	uv sync --locked
-	uv run --no-sync ruff check asuci scripts tests --fix
-	uv run --no-sync ruff format asuci scripts tests
+	uv run --no-sync ruff check scripts tests --fix
+	uv run --no-sync ruff format scripts tests
 
 test:
 	uv sync --locked
@@ -25,7 +25,3 @@ test:
 
 check: lint test
 	@echo "=== ALL CHECKS PASSED ==="
-
-generate:
-	uv sync --locked --no-dev
-	uv run --no-sync python generate_all.py

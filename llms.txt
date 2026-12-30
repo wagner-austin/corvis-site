@@ -27,16 +27,9 @@ Write-ups of software and research work. Each names its sources and repositories
 - [ClearGBM](https://austinwagner.org/preview/gradient-boosting-twice/): I checked a Rust version of gradient boosting against my Python implementation, then removed the Python version.
 - [LightGBM](https://austinwagner.org/preview/lightgbm-contributions/): I contributed type annotations, a socket-timeout fix and tests to LightGBM.
 
-## Nursing research corpora
-
-- [De-escalation & restraint-reduction research corpus](https://austinwagner.org/ivy/de-escalation/): Primary-source literature synthesis on structured de-escalation, restraint reduction, and emergency behavioral medication use in adult inpatient psychiatric care. 21 sections, 35+ primary sources. Includes quantitative anchors, drafted Problem Statement and AIM Statement, systematic reviews, RCTs, guidelines, implementation cases, counter-evidence, regulatory frame, economic case, full APA bibliography. Downloadable Markdown at /ivy/de-escalation/de-escalation.md.
-- [Nursing research hub](https://austinwagner.org/ivy/): Landing page for the nursing research corpus.
-
 ## Dashboards
 
 - [Council Alerts](https://councilalerts.org/): Search Orange County city council agendas, minutes and staff reports.
-- [ASUCI Senate](https://austinwagner.org/asuci/): UC Irvine student government meetings, attendance and legislation.
-- [Metabolomics Analysis](https://austinwagner.org/metabolomics/): Explore a plant metabolomics filtering report.
 - [ICS 5 field trips](https://austinwagner.org/ics5/): UC Irvine ICS 5 sustainability field trip information.
 - [Rabbit](https://austinwagner.org/rabbit/): ASCII art animation engine.
 

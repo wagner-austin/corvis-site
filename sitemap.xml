@@ -20,27 +20,6 @@
   <url><loc>https://austinwagner.org/preview/gradient-boosting-twice/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://austinwagner.org/preview/lightgbm-contributions/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url>
-    <loc>https://austinwagner.org/ivy/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://austinwagner.org/ivy/de-escalation/</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://austinwagner.org/metabolomics/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://austinwagner.org/asuci/</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://austinwagner.org/ics5/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
