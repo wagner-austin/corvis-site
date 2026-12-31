@@ -3,7 +3,6 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 const SITE_ROOT = new URL("../../_site/", import.meta.url);
-const FLEET_ORIGIN = "https://tankpit.austinwagner.org";
 
 test("the published preview loads every configured sprite", async ({ page }) => {
   await page.goto("/rabbit/preview.html");
@@ -203,57 +202,6 @@ test("the homepage is promoted to the site root and articles link home", async (
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.locator('a[href="/preview/"]')).toHaveCount(0);
   await expect(page.locator('a[href="/"]')).toHaveCount(3);
-});
-
-test("the TankPit page explains the game, the bot and the practice room", async ({ page }) => {
-  await page.route(`${FLEET_ORIGIN}/**`, route => route.abort());
-  for (const width of [360, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/tankpit/");
-    const start = await page.locator("#start").boundingBox();
-    expect(start).not.toBeNull();
-    if (start) expect(start.y + start.height).toBeLessThan(600);
-
-    const architecture = page.locator("#architecture");
-    expect(await architecture.getAttribute("open")).toBeNull();
-    await expect(architecture.locator(".modes")).toBeHidden();
-    await architecture.locator("summary").click();
-    await expect(architecture.locator(".modes")).toBeVisible();
-    await expect(architecture.locator("h2")).toHaveText(["Collect supplies", "Hunt an opponent"]);
-    await expect(architecture).toContainText("hierarchical finite-state machine");
-
-    const about = page.locator("#about");
-    expect(await about.getAttribute("open")).toBeNull();
-    await about.locator("summary").click();
-    await expect(about).toContainText("multiplayer tank game");
-    await expect(about).toContainText("reads the game's messages and sends its own commands");
-    await expect(about).toContainText("practice room");
-    await expect(page.locator(".session-note")).toContainText("Sound starts off");
-    await expect(page.locator("#state")).toContainText("offline");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  }
-});
-
-test("the TankPit page shows live status in the video without a second caption panel", async ({ page }) => {
-  await page.route(`${FLEET_ORIGIN}/**`, route => route.abort());
-  await page.route(`${FLEET_ORIGIN}/demo/fleet`, route =>
-    route.fulfill({
-      json: {
-        running: 1,
-        capacity: 5,
-        draining: false,
-        bots: [{ slot: "demo-1", alive: true, uptime_seconds: 12 }],
-      },
-    }),
-  );
-  await page.goto("/tankpit/");
-  await expect(page.locator("#views video")).toHaveAttribute("aria-label", "Live view of demo-1");
-  await expect(page.locator("#views .sound")).toHaveText("Sound off");
-  await expect(page.locator("#views .say")).toHaveCount(0);
-  await expect(page.locator("#views .cap b")).toHaveText("demo-1");
-  await expect(page.locator(".watch-hint")).toHaveText(
-    "Each view follows one bot. “Next” in its in-game status panel previews its planned move and why, before the action appears.",
-  );
 });
 
 test("published pages contain no em dashes in document text, titles or descriptions", async ({ page }) => {

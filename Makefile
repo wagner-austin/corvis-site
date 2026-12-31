@@ -12,7 +12,7 @@ pages:
 	rm -rf _site
 	mkdir _site
 	rsync -rR CNAME *.html *.txt sitemap.xml assets/*.css assets/hero.webp \
-		doc-search flock-investigation ics5 presentation preview sculc2026 tankpit \
+		doc-search flock-investigation ics5 presentation preview sculc2026 \
 		rabbit/*.html rabbit/config.json rabbit/audio rabbit/bundle rabbit/dist/sprites _site/
 
 lint:
