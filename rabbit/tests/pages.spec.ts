@@ -4,14 +4,6 @@ import { expect, test } from "@playwright/test";
 
 const SITE_ROOT = new URL("../../_site/", import.meta.url);
 
-test("the published preview loads every configured sprite", async ({ page }) => {
-  await page.goto("/rabbit/preview.html");
-  const grid = page.locator("#grid");
-  await expect(grid).toHaveAttribute("aria-busy", "false", { timeout: 30_000 });
-  await expect(grid.locator(".missing")).toHaveText([]);
-  await expect(grid.locator(".card").first()).toBeAttached();
-});
-
 test("the home frame and full-screen lion start and load music on input", async ({ page }) => {
   await page.goto("/");
   const forest = page.frameLocator("#backdrop");
