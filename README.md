@@ -1,18 +1,22 @@
-# Dashboards
+# corvis-site
 
-Public dashboard collection hosted at [austinwagner.org](https://austinwagner.org).
+Public pages hosted at [austinwagner.org](https://austinwagner.org). Public domain; data is from public government sources.
 
-## Active Dashboards
+## Choose
 
-| Dashboard | Description | Updates |
-|-----------|-------------|---------|
-| [SCULC 2026](sculc2026/) | Conference presentation: Quantifying Mutual Intelligibility Using Language Models | Manual |
-| [Kazakh Formality Presentation](presentation/) | LSCI 169 coursework: Formality and Honorifics in Kazakh | Manual |
-| [ICS 5 Field Trips](ics5/) | UC Irvine ICS 5 sustainability field trip information | Manual |
-| [Rabbit](rabbit/) | ASCII art animation engine with interactive bunny character | Manual |
+`gh issue list -l plan` shows the open Issue with the plan and the next step.
 
-## Reuse the theme
-Link the stylesheet once, including on subdomains. Set `data-theme="inverted"` to reverse the gradient and lighten the bird. Keep text in panels.
+| Page | Description |
+|---|---|
+| [SCULC 2026](sculc2026/) | Quantifying Mutual Intelligibility Using Language Models |
+| [Kazakh Formality Presentation](presentation/) | LSCI 169 coursework: Formality and Honorifics in Kazakh |
+| [ICS 5 Field Trips](ics5/) | UC Irvine ICS 5 sustainability field trip information |
+| [Rabbit](rabbit/) | ASCII art animation engine ([rabbit/README.md](rabbit/README.md)) |
+
+## Work
+
+Use Node 24, npm, rsync and Make. Reuse the shared 1200 px theme (`data-theme="inverted"` reverses the gradient and lightens the bird; keep text in panels):
+
 ```html
 <!doctype html><html lang="en" data-theme="light">
 <meta charset="utf-8"><meta name="viewport" content="width=1200"><title>Field notes</title>
@@ -22,9 +26,9 @@ Link the stylesheet once, including on subdomains. Set `data-theme="inverted"` t
 <section class="panel"><a class="chip" href="/">Home</a></section></div></main></body></html>
 ```
 
-## Build and preview
+Add new public directories to the `pages` target in [Makefile](Makefile). When editing theme CSS, update `?v=` hashes with the first eight SHA-256 hex digits of each file (imports first, then `site.css` links here and in HTML).
 
-Use Node 24, npm, rsync and Make. From a clean checkout run
+Preview locally:
 
 ```sh
 make pages
@@ -33,17 +37,13 @@ make lint test
 python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```
 
-Open [the local site](http://127.0.0.1:8000/).
-Run `make check` to build, lint and test the site. See [Rabbit](rabbit/README.md) for sprite generation and engine development.
+## Count a result
 
-## Publishing
+1. Run `make check` (builds `_site`, lints HTML/CSS/links and runs Chromium tests).
+2. Open a draft pull request and call an independent reader with the [reader](.github/ISSUE_TEMPLATE/reader.md) Issue form.
+3. Merging into `main` publishes at once (GitHub Actions builds, tests and deploys the staged site). Work is finished when temporary attempt files are gone.
 
-GitHub Actions compiles the checked-in TypeScript sprites and bundles the engine.
-It tests the staged site in Chromium before deploying from `main`. The browser loads
-`rabbit/dist/sprites/` and `rabbit/bundle/` directly from the artifact. Both directories are ignored by Git.
-Include new public directories in the `pages` target.
-When editing theme CSS, refresh the `?v=` values with the first eight SHA-256 digits of each file. Update imports first, then the site.css links here and in HTML.
+## Never
 
-## License
-
-Public domain. Data is from public government sources.
+- Put machine names, host paths, credentials, accounts or private pages/figures in this repository.
+- Publish or change public pages without explicit approval.
