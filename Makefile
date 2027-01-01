@@ -10,7 +10,7 @@ pages:
 	mkdir _site
 	rsync -rR CNAME *.html *.txt sitemap.xml assets/*.css assets/hero.webp \
 		flock-investigation ics5 presentation preview sculc2026 \
-		rabbit/*.html rabbit/config.json rabbit/audio rabbit/bundle rabbit/dist/sprites _site/
+		rabbit/*.html rabbit/audio rabbit/bundle rabbit/dist/sprites _site/
 
 lint:
 	npm --prefix rabbit run lint

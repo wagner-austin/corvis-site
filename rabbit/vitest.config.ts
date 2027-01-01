@@ -13,7 +13,6 @@ const domTests = [
   "src/input/reducer.test.ts",
   "src/io/browser.test.ts",
   "src/io/character-io.test.ts",
-  "src/io/config-io.test.ts",
   "src/io/events.test.ts",
   "src/io/progressive-io.test.ts",
   "src/io/scene-io.test.ts",
