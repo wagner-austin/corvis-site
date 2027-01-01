@@ -6,7 +6,6 @@ Public dashboard collection hosted at [austinwagner.org](https://austinwagner.or
 
 | Dashboard | Description | Updates |
 |-----------|-------------|---------|
-| [Document Search](doc-search/) | California public-records document search tool | Manual |
 | [SCULC 2026](sculc2026/) | Conference presentation: Quantifying Mutual Intelligibility Using Language Models | Manual |
 | [Kazakh Formality Presentation](presentation/) | LSCI 169 coursework: Formality and Honorifics in Kazakh | Manual |
 | [ICS 5 Field Trips](ics5/) | UC Irvine ICS 5 sustainability field trip information | Manual |
