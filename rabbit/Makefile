@@ -1,4 +1,3 @@
-# Recipes run under sh: `-eu -c` makes a failing command fail its line.
 SHELL := /bin/sh
 .SHELLFLAGS := -eu -c
 
@@ -12,8 +11,6 @@ lint:
 test:
 	npm run test:coverage
 
-# The banner is the last line a passing check prints, and the only one the
-# fleet verdict (API tools/fleet/src/fleet/core/verdict.py) reads as a pass.
 check: lint test
 	@echo "=== ALL CHECKS PASSED ==="
 

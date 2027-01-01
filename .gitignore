@@ -1,4 +1,3 @@
-# Node
 node_modules/
 dist/
 /rabbit/bundle/
@@ -6,13 +5,11 @@ dist/
 /rabbit/test-results/
 *.tsbuildinfo
 
-# Coverage
 coverage/
 .coverage
 *.lcov
 .nyc_output/
 
-# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -22,22 +19,17 @@ __pycache__/
 venv/
 ENV/
 
-# IDE
 .idea/
 .vscode/
 *.swp
 *.swo
 
-# OS
 .DS_Store
 Thumbs.db
 
-# Claude Code
 .claude/
 
-# Private projects
 ice-cooperation-tracker/
 oc-flock-safety/
 
-# Windows artifacts
 nul

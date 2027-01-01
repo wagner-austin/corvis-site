@@ -1,28 +1,53 @@
 import { defineConfig } from "vitest/config";
 
+const domTests = [
+  "src/audio/controller.test.ts",
+  "src/entities/SceneSprite.animation.test.ts",
+  "src/input/Keyboard.test.ts",
+  "src/input/Touch.test.ts",
+  "src/input/arbiter.test.ts",
+  "src/input/controller.test.ts",
+  "src/input/factory.test.ts",
+  "src/input/handlers.hop.test.ts",
+  "src/input/handlers.walk.test.ts",
+  "src/input/reducer.test.ts",
+  "src/io/browser.test.ts",
+  "src/io/character-io.test.ts",
+  "src/io/config-io.test.ts",
+  "src/io/events.test.ts",
+  "src/io/progressive-io.test.ts",
+  "src/io/scene-io.test.ts",
+  "src/io/transport.test.ts",
+  "src/loaders/sprites.test.ts",
+  "src/main.test.ts",
+  "src/rendering/SceneRenderer.test.ts",
+  "src/rendering/Viewport.test.ts",
+  "src/testing/fixtures.test.ts",
+];
+
 export default defineConfig({
   test: {
-    // Source tests only. Without this, compiled copies under dist/ are
-    // collected as well, so a stale build silently reruns old tests.
-    include: ["src/**/*.test.ts"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          include: ["src/**/*.test.ts"],
+          exclude: domTests,
+        },
+      },
+      {
+        extends: true,
+        test: { name: "dom", environment: "jsdom", include: domTests },
+      },
+    ],
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
       exclude: [
         "src/**/*.test.ts",
-        // Generated frame data: `export const frames = [...]`. No branches,
-        // nothing to exercise, and 50+ files of string literals would swamp
-        // the report.
         "src/sprites/**",
-        // Pure re-exports. Verified: every index.ts declares nothing.
         "src/**/index.ts",
-        // The bundle entry point, and the only file excluded for a reason
-        // other than "it contains nothing to run". Its whole body is the
-        // invocation that starts the program; importing it from a test would
-        // start the engine, which is what its own environment guard exists to
-        // prevent. The decision it delegates to lives in bootstrap.ts and is
-        // tested there. Named individually rather than as `src/io/**`, which
-        // is how 340 lines of untested loader logic used to hide.
         "src/io/autostart.ts",
       ],
       thresholds: {

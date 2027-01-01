@@ -7,12 +7,6 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap');
 
-  /* ═══════════════════════════════════════════════
-     THEMES — Modify or add themes below.
-     All styling references these CSS custom props.
-     To add a theme: copy a block, change the values,
-     and add an <option> to the #themeSelect dropdown.
-     ═══════════════════════════════════════════════ */
 
   [data-theme="classic"] {
     --bg: #D4D0C8;
@@ -118,9 +112,6 @@
     --svg-dim: #6D6458;
   }
 
-  /* ═══════════════════════════════════
-     BASE STYLES — Uses theme variables
-     ═══════════════════════════════════ */
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -135,7 +126,6 @@
     transition: background 0.3s ease, color 0.3s ease;
   }
 
-  /* ── Top bar ── */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0;
     display: flex; align-items: center; justify-content: space-between;
@@ -155,7 +145,6 @@
     color: var(--text-dim); font-variant-numeric: tabular-nums;
   }
 
-  /* ── Theme selector ── */
   .theme-select {
     font-family: var(--font-body);
     font-size: 0.75rem;
@@ -167,7 +156,6 @@
     cursor: pointer;
   }
 
-  /* ── Progress bar ── */
   .progress-bar {
     position: fixed; bottom: 0; left: 0;
     height: 3px;
@@ -176,7 +164,6 @@
     z-index: 100;
   }
 
-  /* ── Slides ── */
   .slides-wrapper { position: relative; width: 100%; height: 100vh; z-index: 1; }
   .slide {
     position: absolute; inset: 0;
@@ -190,7 +177,6 @@
   .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
   .slide-inner { max-width: 1050px; width: 100%; padding-bottom: 2rem; }
 
-  /* ── Title slide ── */
   .slide-title { position: relative; }
   .slide-title .hero-bg {
     position: absolute; inset: 0;
@@ -240,7 +226,6 @@
     width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
   }
 
-  /* ── Divider ── */
   .ornament {
     display: flex; align-items: center; justify-content: center;
     gap: 0.5rem; margin: 1rem 0; color: var(--accent); opacity: 0.4;
@@ -248,7 +233,6 @@
   .ornament-line { width: 30px; height: 1px; background: var(--accent); }
   .ornament-diamond { width: 6px; height: 6px; background: var(--accent); transform: rotate(45deg); }
 
-  /* ── Fixed image area above title — always same height ── */
   .slide-image-area {
     width: 100%;
     height: 220px;
@@ -267,7 +251,6 @@
     border: none;
   }
 
-  /* ── Content headings ── */
   .slide-heading {
     font-family: var(--font-heading);
     font-size: 2rem;
@@ -280,7 +263,6 @@
     margin-bottom: 1.5rem;
   }
 
-  /* ── Tags ── */
   .tag {
     display: inline-block; padding: 0.25rem 0.6rem;
     font-size: 0.75rem; font-weight: 600;
@@ -290,7 +272,6 @@
   .tag-blue { background: var(--accent-bg); color: var(--accent); }
   .tag-gold { background: var(--accent2-bg); color: var(--accent2); }
 
-  /* ── Bullet list ── */
   .bullets { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
   .bullets li {
     display: flex; align-items: flex-start; gap: 0.6rem;
@@ -303,7 +284,6 @@
     transform: rotate(45deg);
   }
 
-  /* ── Citations ── */
   .cite {
     display: block; margin-top: 1rem;
     padding: 0.5rem 0.8rem;
@@ -317,7 +297,6 @@
   .cite a, .sources-list a { color: var(--accent); text-decoration: none; }
   .cite a:hover, .sources-list a:hover { text-decoration: underline; }
 
-  /* ── Example blocks ── */
   .example-block {
     background: var(--code-bg);
     border: 1px solid var(--card-border);
@@ -336,7 +315,6 @@
   .example-block .jp { color: var(--accent2); font-weight: 600; }
   .example-block .dim { color: var(--text-dim); font-style: italic; }
 
-  /* ── Comparison cards ── */
   .compare-grid {
     display: grid; grid-template-columns: 1fr 1fr;
     gap: 1rem; margin-top: 0.8rem;
@@ -378,14 +356,12 @@
     border: 1px solid var(--card-border);
   }
 
-  /* ── SVG diagrams ── */
   .diagram-container {
     display: flex; justify-content: center; align-items: center;
     margin: 1.5rem 0;
   }
   .diagram-container svg { max-width: 100%; width: 100%; height: auto; overflow: visible; }
 
-  /* ── Sources ── */
   .sources-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
   .sources-list li {
     font-size: 0.82rem; color: var(--text-dim);
@@ -404,7 +380,6 @@
     font-size: 0.65rem; font-weight: 700; color: var(--accent);
   }
 
-  /* ── Nav ── */
   .nav-arrows {
     position: fixed; bottom: 1.2rem; right: 1.5rem;
     display: flex; gap: 0.4rem; z-index: 100;
@@ -423,7 +398,6 @@
 
   .kbd-hint { display: none; }
 
-  /* ── Floating background accents ── */
   .bg-accent {
     position: fixed;
     pointer-events: none;
@@ -444,7 +418,6 @@
     75% { transform: translateY(-8px) rotate(1deg); }
   }
 
-  /* ── Slide entrance animations ── */
   .slide.active .slide-heading {
     animation: fadeUp 0.5s ease both;
   }
@@ -494,12 +467,10 @@
 </head>
 <body>
 
-<!-- Floating background accents -->
 <div class="bg-accent">&#x2736;</div>
 <div class="bg-accent">&#x273D;</div>
 <div class="bg-accent">&#x2726;</div>
 
-<!-- Top bar -->
 <div class="topbar">
   <div class="topbar-left">LSCI 169: Japanese Sociolinguistics</div>
   <div class="topbar-right">
@@ -513,13 +484,10 @@
   </div>
 </div>
 
-<!-- Progress bar -->
 <div class="progress-bar" id="progress"></div>
 
-<!-- Slides -->
 <div class="slides-wrapper" id="slidesWrapper">
 
-  <!-- SLIDE 1 — TITLE -->
   <div class="slide slide-title active" data-slide="0">
     <div class="hero-bg"></div>
     <div class="slide-inner">
@@ -543,7 +511,6 @@
     </div>
   </div>
 
-  <!-- SLIDE 2 — WHY THIS TOPIC? -->
   <div class="slide" data-slide="1">
     <div class="slide-inner">
       <div class="slide-image-area">
@@ -563,7 +530,6 @@
     </div>
   </div>
 
-  <!-- SLIDE 3 — SEN VS SIZ -->
   <div class="slide" data-slide="2">
     <div class="slide-inner">
       <div class="slide-image-area">
@@ -605,7 +571,6 @@
     </div>
   </div>
 
-  <!-- SLIDE 4 — VERB ENDINGS -->
   <div class="slide" data-slide="3">
     <div class="slide-inner">
       <div class="slide-image-area">
@@ -649,7 +614,6 @@
     </div>
   </div>
 
-  <!-- SLIDE 5 — HONORIFIC TITLES -->
   <div class="slide" data-slide="4">
     <div class="slide-inner">
       <div class="slide-image-area">
@@ -694,7 +658,6 @@
     </div>
   </div>
 
-  <!-- SLIDE 6 — SENDELESEYIK -->
   <div class="slide" data-slide="5">
     <div class="slide-inner">
       <div class="slide-image-area">
@@ -739,7 +702,6 @@
     </div>
   </div>
 
-  <!-- SLIDE 7 — GETTING IT WRONG -->
   <div class="slide" data-slide="6">
     <div class="slide-inner">
       <div class="slide-image-area">
@@ -787,7 +749,6 @@
     </div>
   </div>
 
-  <!-- SLIDE 8 — COMPARISON -->
   <div class="slide" data-slide="7">
     <div class="slide-inner">
       <div class="slide-image-area">
@@ -843,7 +804,6 @@
     </div>
   </div>
 
-  <!-- SLIDE 9 — CONCLUSION -->
   <div class="slide" data-slide="8">
     <div class="slide-inner">
       <div class="slide-image-area">
@@ -870,7 +830,6 @@
     </div>
   </div>
 
-  <!-- SLIDE 10 — SOURCES -->
   <div class="slide" data-slide="9">
     <div class="slide-inner">
       <div class="slide-image-area">
@@ -898,13 +857,11 @@
 
 </div>
 
-<!-- Nav arrows -->
 <div class="nav-arrows">
   <button class="nav-btn" id="prevBtn" title="Previous">&#8592;</button>
   <button class="nav-btn" id="nextBtn" title="Next">&#8594;</button>
 </div>
 
-<!-- Keyboard hint -->
 <div class="kbd-hint">
   <kbd>&#8592;</kbd> <kbd>&#8594;</kbd> navigate
 </div>
@@ -925,10 +882,9 @@
     if (index < 0 || index >= total) return;
     slides[current].classList.remove('active');
     current = index;
-    // Force animation replay by triggering reflow
     var el = slides[current];
     el.style.animation = 'none';
-    el.offsetHeight; // trigger reflow
+    el.offsetHeight;
     el.style.animation = '';
     el.classList.add('active');
     counter.textContent = (current + 1) + ' / ' + total;
@@ -940,20 +896,17 @@
   function next() { goTo(current + 1); }
   function prev() { goTo(current - 1); }
 
-  // Theme switching
   themeSelect.addEventListener('change', function () {
     document.documentElement.setAttribute('data-theme', this.value);
     localStorage.setItem('pres-theme', this.value);
   });
 
-  // Restore saved theme
   var saved = localStorage.getItem('pres-theme');
   if (saved && themeSelect.querySelector('option[value="' + saved + '"]')) {
     document.documentElement.setAttribute('data-theme', saved);
     themeSelect.value = saved;
   }
 
-  // Keyboard navigation
   document.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'd' || e.key === 'D') { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); prev(); }
@@ -964,7 +917,6 @@
   nextBtn.addEventListener('click', next);
   prevBtn.addEventListener('click', prev);
 
-  // Touch navigation
   var touchStartX = 0;
   document.addEventListener('touchstart', function (e) { touchStartX = e.changedTouches[0].screenX; });
   document.addEventListener('touchend', function (e) {

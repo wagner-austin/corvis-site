@@ -1,7 +1,3 @@
-// w40 frames (4 total)
-// Generated from: hop_toward.gif
-// Settings: contrast=1.4, brightness=1.0, invert=True, flip=False
-
 export const frames: readonly string[] = [
 `          -+-.            -++-          
           ##++-         -+++++          

@@ -1,6 +1,3 @@
-# Recipes run under sh: one plain command per line, make's own $(VAR) for
-# substitution, and a script by path for anything with logic. `-eu -c` makes
-# a failing command fail its line.
 SHELL := /bin/sh
 .SHELLFLAGS := -eu -c
 

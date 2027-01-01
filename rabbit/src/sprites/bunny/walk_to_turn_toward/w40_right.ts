@@ -1,7 +1,3 @@
-// w40 frames (2 total)
-// Generated from: walk_to_turn_toward.gif
-// Settings: contrast=1.4, brightness=1.0, invert=True, flip=True
-
 export const frames: readonly string[] = [
 `                                        
                                         
