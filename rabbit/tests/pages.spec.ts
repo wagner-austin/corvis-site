@@ -1,70 +1,223 @@
 import { createHash } from "node:crypto";
 import { existsSync, globSync, readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const SITE_ROOT = new URL("../../_site/", import.meta.url);
 
-test("the home frame and full-screen lion start and load music on input", async ({ page }) => {
+interface PixelStats {
+  readonly width: number;
+  readonly height: number;
+  readonly litPixels: number;
+  readonly actorPixels: number;
+  readonly actorCenterX: number;
+  readonly actorCenterY: number;
+  readonly forestPixels: number;
+}
+
+async function analyzeCanvasShot(locator: Locator): Promise<{
+  readonly png: Buffer;
+  readonly stats: PixelStats;
+}> {
+  const png = await locator.screenshot();
+  const stats = await locator.page().evaluate(async (bytes: number[]): Promise<PixelStats> => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: "image/png" }));
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("2D context unavailable");
+    ctx.drawImage(bitmap, 0, 0);
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let litPixels = 0;
+    let actorPixels = 0;
+    let actorSumX = 0;
+    let actorSumY = 0;
+    let forestPixels = 0;
+    const bottomSplit = Math.floor(canvas.height * 0.72);
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        const idx = (y * canvas.width + x) * 4;
+        const r = data[idx] ?? 0;
+        const g = data[idx + 1] ?? 0;
+        const b = data[idx + 2] ?? 0;
+        if (r > 24 || g > 24 || b > 24) {
+          litPixels += 1;
+          if (r >= 245 && g >= 245 && b >= 245) {
+            actorPixels += 1;
+            actorSumX += x;
+            actorSumY += y;
+          } else if (y < bottomSplit) {
+            forestPixels += 1;
+          }
+        }
+      }
+    }
+    return {
+      width: canvas.width,
+      height: canvas.height,
+      litPixels,
+      actorPixels,
+      actorCenterX: actorPixels > 0 ? actorSumX / actorPixels : -1,
+      actorCenterY: actorPixels > 0 ? actorSumY / actorPixels : -1,
+      forestPixels,
+    };
+  }, Array.from(png));
+  return { png, stats };
+}
+
+async function countChangedPixels(locator: Locator, before: Buffer, after: Buffer): Promise<number> {
+  return locator.page().evaluate(async ([aBytes, bBytes]: [number[], number[]]): Promise<number> => {
+    const load = async (bytes: number[]): Promise<ImageData> => {
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: "image/png" }));
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("2D context unavailable");
+      ctx.drawImage(bitmap, 0, 0);
+      return ctx.getImageData(0, 0, canvas.width, canvas.height);
+    };
+    const [a, b] = await Promise.all([load(aBytes), load(bBytes)]);
+    let changed = 0;
+    const len = Math.min(a.data.length, b.data.length);
+    for (let i = 0; i < len; i += 4) {
+      if (
+        Math.abs((a.data[i] ?? 0) - (b.data[i] ?? 0)) > 16 ||
+        Math.abs((a.data[i + 1] ?? 0) - (b.data[i + 1] ?? 0)) > 16 ||
+        Math.abs((a.data[i + 2] ?? 0) - (b.data[i + 2] ?? 0)) > 16
+      ) {
+        changed += 1;
+      }
+    }
+    return changed;
+  }, [Array.from(before), Array.from(after)] as [number[], number[]]);
+}
+
+async function waitFrames(page: ReturnType<Locator["page"]>, count: number): Promise<void> {
+  await page.evaluate(
+    (n) =>
+      new Promise<void>((resolve) => {
+        let left = n;
+        const step = (): void => {
+          left -= 1;
+          if (left <= 0) {
+            resolve();
+          } else {
+            requestAnimationFrame(step);
+          }
+        };
+        requestAnimationFrame(step);
+      }),
+    count
+  );
+}
+
+test("the home frame and full-screen rabbit draw visible pixels, walk on input, and load music only after input", async ({ page }) => {
+  const mp3BeforeInput: string[] = [];
+  page.on("response", (r) => {
+    if (r.url().endsWith(".mp3")) mp3BeforeInput.push(r.url());
+  });
+
   await page.goto("/");
-  const forest = page.frameLocator("#backdrop");
-  await expect(forest.locator("#screen-actor")).toHaveText(/\S/);
-  await page.goto("/rabbit/?character=lion");
-  await expect(page.locator("#screen-actor")).toHaveText(/\S/);
-  const music = page.waitForResponse(response => response.url().endsWith(".mp3"));
-  await page.keyboard.press("ArrowRight");
+  const forest = page.frameLocator("#backdrop").locator("canvas[data-bunny]");
+  await expect(forest).toBeVisible();
+  const homeShot = await analyzeCanvasShot(forest);
+  expect(homeShot.stats.litPixels).toBeGreaterThan(500);
+  expect(homeShot.stats.actorPixels).toBeGreaterThan(50);
+
+  await page.goto("/rabbit/");
+  const canvas = page.locator("canvas[data-bunny]");
+  await expect(canvas).toBeVisible();
+  await expect.poll(async () => (await analyzeCanvasShot(canvas)).stats.forestPixels).toBeGreaterThan(200);
+  const before = await analyzeCanvasShot(canvas);
+  expect(before.stats.litPixels).toBeGreaterThan(500);
+  expect(before.stats.actorPixels).toBeGreaterThan(50);
+  expect(before.stats.actorCenterX).toBeGreaterThan(before.stats.width * 0.3);
+  expect(before.stats.actorCenterX).toBeLessThan(before.stats.width * 0.7);
+  expect(before.stats.actorCenterY).toBeGreaterThan(before.stats.height * 0.7);
+  expect(mp3BeforeInput).toHaveLength(0);
+
+  const music = page.waitForResponse((response) => response.url().endsWith(".mp3"));
+  await page.keyboard.down("ArrowRight");
   expect((await music).ok()).toBe(true);
+  await expect(canvas).toHaveAttribute("data-bunny", "walk");
+  await waitFrames(page, 6);
+  const after = await analyzeCanvasShot(canvas);
+  await page.keyboard.up("ArrowRight");
+  expect(await countChangedPixels(canvas, before.png, after.png)).toBeGreaterThan(200);
 });
 
-test("holding an arrow key stops when focus leaves the rabbit window", async ({ context, page }) => {
-  const actorSpan = async (locator: ReturnType<typeof page.locator>): Promise<number> => {
-    const lines = ((await locator.textContent()) ?? "").split("\n");
-    let min = Infinity;
-    let max = -1;
-    for (const line of lines) {
-      const first = line.search(/\S/);
-      if (first === -1) continue;
-      if (first < min) min = first;
-      const last = line.search(/\S\s*$/);
-      if (last > max) max = last;
-    }
-    return max >= min ? max - min + 1 : 0;
-  };
-
+test("holding an arrow key stops on window blur and hidden tab, and off-screen backdrop pauses", async ({ context, page }) => {
   await page.goto("/");
-  const frameActor = page.frameLocator("#backdrop").locator("#screen-actor");
-  await expect(frameActor).toHaveText(/\S/);
+  const frameCanvas = page.frameLocator("#backdrop").locator("canvas[data-bunny]");
+  await expect(frameCanvas).toBeVisible();
+  await expect(frameCanvas).toHaveAttribute("data-visible", "true");
 
   await page.locator("#backdrop").click();
   await page.keyboard.down("ArrowRight");
-  await expect.poll(() => actorSpan(frameActor)).toBeGreaterThanOrEqual(45);
+  await expect(frameCanvas).toHaveAttribute("data-bunny", "walk");
 
   await page.locator("h1").click();
-  await expect.poll(() => actorSpan(frameActor)).toBeLessThanOrEqual(35);
+  await expect(frameCanvas).toHaveAttribute("data-bunny", "idle");
   await page.locator("#backdrop").click();
-  expect(await actorSpan(frameActor)).toBeLessThanOrEqual(35);
+  await waitFrames(page, 4);
+  await expect(frameCanvas).toHaveAttribute("data-bunny", "idle");
+  await page.keyboard.up("ArrowRight");
+
+  for (const summary of await page.locator("details > summary").all()) {
+    await summary.focus();
+    await page.keyboard.press("Enter");
+  }
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  await expect(frameCanvas).toHaveAttribute("data-visible", "false");
+  await frameCanvas.evaluate((el) => {
+    el.ownerDocument.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+  });
+  await waitFrames(page, 10);
+  await expect(frameCanvas).toHaveAttribute("data-bunny", "idle");
+
+  await page.locator("#backdrop").scrollIntoViewIfNeeded();
+  await expect(frameCanvas).toHaveAttribute("data-visible", "true");
+  await expect(frameCanvas).toHaveAttribute("data-bunny", "walk");
+  await frameCanvas.evaluate((el) => {
+    el.ownerDocument.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowRight" }));
+  });
+  await expect(frameCanvas).toHaveAttribute("data-bunny", "idle");
 
   const rabbitPage = await context.newPage();
   await rabbitPage.goto("/rabbit/");
-  const actor = rabbitPage.locator("#screen-actor");
-  await expect(actor).toHaveText(/\S/);
+  const canvas = rabbitPage.locator("canvas[data-bunny]");
+  await expect(canvas).toBeVisible();
 
   await rabbitPage.keyboard.down("ArrowRight");
-  await expect.poll(() => actorSpan(actor)).toBeGreaterThanOrEqual(45);
+  await expect(canvas).toHaveAttribute("data-bunny", "walk");
 
   await rabbitPage.evaluate(() => {
     window.dispatchEvent(new Event("blur"));
   });
-  await expect.poll(() => actorSpan(actor)).toBeLessThanOrEqual(35);
-  expect(await actorSpan(actor)).toBeLessThanOrEqual(35);
+  await expect(canvas).toHaveAttribute("data-bunny", "idle");
+  await waitFrames(rabbitPage, 4);
+  await expect(canvas).toHaveAttribute("data-bunny", "idle");
 
   await rabbitPage.keyboard.up("ArrowRight");
   await rabbitPage.keyboard.down("ArrowRight");
-  await expect.poll(() => actorSpan(actor)).toBeGreaterThanOrEqual(45);
+  await expect(canvas).toHaveAttribute("data-bunny", "walk");
+
+  await rabbitPage.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(canvas).toHaveAttribute("data-bunny", "idle");
+  await waitFrames(rabbitPage, 4);
+  await expect(canvas).toHaveAttribute("data-bunny", "idle");
+
   await rabbitPage.keyboard.up("ArrowRight");
   await rabbitPage.close();
 });
 
-test("rabbit bootstraps its hashed bundle through the manifest", async ({ page }) => {
+test("rabbit bootstraps its hashed bundle through the manifest and cache-busts sprites once each", async ({ page }) => {
   const html = readFileSync(new URL("rabbit/index.html", SITE_ROOT), "utf8");
   expect(html).not.toMatch(/src="\.\/(?:bundle\/app\.[a-f0-9]+\.js|dist\/[^"]+)"/);
   expect(html).toContain("bundle/manifest.json");
@@ -77,15 +230,23 @@ test("rabbit bootstraps its hashed bundle through the manifest", async ({ page }
   }
   expect(manifest.entry).toMatch(/^app\.[a-f0-9]+\.js$/);
   expect(existsSync(new URL(`rabbit/bundle/${manifest.entry}`, SITE_ROOT))).toBe(true);
+  expect(existsSync(new URL("rabbit/dist/sprites/lion", SITE_ROOT))).toBe(false);
 
   const responses: Array<{ url: string; status: number }> = [];
-  page.on("response", response => responses.push({ url: response.url(), status: response.status() }));
+  page.on("response", (response) => responses.push({ url: response.url(), status: response.status() }));
   await page.goto("/rabbit/");
-  await expect(page.locator("#screen-actor")).toHaveText(/\S/);
+  await expect(page.locator("canvas[data-bunny]")).toBeVisible();
 
-  expect(responses.some(r => r.url.includes("/rabbit/bundle/manifest.json?v=") && r.status === 200)).toBe(true);
-  expect(responses.some(r => r.url.endsWith(`/rabbit/bundle/${manifest.entry}`) && r.status === 200)).toBe(true);
-  expect(responses.some(r => r.url.includes("/rabbit/dist/io/"))).toBe(false);
+  expect(responses.some((r) => r.url.includes("/rabbit/bundle/manifest.json?v=") && r.status === 200)).toBe(true);
+  expect(responses.some((r) => r.url.endsWith(`/rabbit/bundle/${manifest.entry}`) && r.status === 200)).toBe(true);
+  expect(responses.some((r) => r.url.includes("/rabbit/dist/io/"))).toBe(false);
+
+  const spriteUrls = responses.filter((r) => r.url.includes("/rabbit/dist/sprites/")).map((r) => r.url);
+  expect(spriteUrls.length).toBeGreaterThanOrEqual(15);
+  for (const url of spriteUrls) {
+    expect(url).toMatch(/\?v=\d+$/);
+  }
+  expect(new Set(spriteUrls).size).toBe(spriteUrls.length);
 });
 
 test("every sitemap address is staged and returns 200", async ({ page, request }) => {
