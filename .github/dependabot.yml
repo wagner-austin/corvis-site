@@ -13,13 +13,6 @@ updates:
           - "*"
         exclude-patterns:
           - "esbuild"
-    ignore:
-      - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "eslint"
-      - dependency-name: "@eslint/js"
-      - dependency-name: "typescript-eslint"
-      - dependency-name: "globals"
 
   - package-ecosystem: "github-actions"
     directory: "/"

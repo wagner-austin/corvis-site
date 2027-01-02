@@ -52,7 +52,7 @@ const configSchema = z.strictObject({
     treesPerLayer: positiveInt,
     seed: z.number().int(),
   }).refine((v) => v.minLayer <= v.maxLayer, {
-    message: "autoLayers.minLayer must be <= maxLayer",
+    error: "autoLayers.minLayer must be <= maxLayer",
   }),
   settings: z.strictObject({
     fps: positiveInt,
@@ -80,9 +80,9 @@ const configSchema = z.strictObject({
     maxPause: nonNegative.max(3600),
     jumpChance: nonNegative.max(1),
   }).refine((v) => v.minLeg <= v.maxLeg, {
-    message: "autorun.minLeg must not exceed maxLeg",
+    error: "autorun.minLeg must not exceed maxLeg",
   }).refine((v) => v.minPause <= v.maxPause, {
-    message: "autorun.minPause must not exceed maxPause",
+    error: "autorun.minPause must not exceed maxPause",
   }),
   audio: z.strictObject({
     enabled: z.boolean(),
