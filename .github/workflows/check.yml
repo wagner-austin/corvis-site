@@ -27,6 +27,10 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: rabbit/package-lock.json
+      - name: No comments in code
+        run: |
+          npx --yes --package @ast-grep/cli@latest -c 'ast-grep --version && ast-grep scan --no-ignore hidden --no-ignore vcs --no-ignore dot --no-ignore exclude --no-ignore global --no-ignore parent'
+          ! git grep -n 'ast-grep-[i]gnore'
       - run: make pages
       - run: make lint
       - run: npx playwright install --with-deps chromium
