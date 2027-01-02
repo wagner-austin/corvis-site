@@ -29,6 +29,9 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: rabbit/package-lock.json
+      - uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf
+        with:
+          hugo-version: '0.174.0'
       - name: No comments in code
         run: |
           npx --yes --package @ast-grep/cli@latest -c 'ast-grep --version && ast-grep scan --no-ignore hidden --no-ignore vcs --no-ignore dot --no-ignore exclude --no-ignore global --no-ignore parent'

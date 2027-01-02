@@ -8,9 +8,16 @@ pages:
 	npm --prefix rabbit run bundle
 	rm -rf _site
 	mkdir _site
-	rsync -rR CNAME *.html *.txt sitemap.xml assets/*.css assets/hero.webp \
+	rsync -rR \
+		--include='preview/index.html' \
+		--include='preview/a-board-that-refuses/***' \
+		--include='preview/a-page-inside-a-proxy/***' \
+		--include='preview/architecture-as-code/***' \
+		--exclude='preview/*/index.html' \
+		CNAME *.html *.txt sitemap.xml assets/*.css assets/hero.webp \
 		flock-investigation ics5 presentation preview sculc2026 \
 		rabbit/*.html rabbit/audio rabbit/bundle rabbit/dist/sprites _site/
+	hugo --noBuildLock -d _site
 
 lint:
 	npm --prefix rabbit run lint
