@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
-<title>Scoring a model you do not ship &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing the model I actually saved &middot; Austin Wagner</title>
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -15,7 +15,7 @@
         <img class="hero-bird" src="/assets/hero.webp" alt="" aria-hidden="true">
     </a>
     <div class="hero-text">
-        <h1>Scoring a model you do not ship</h1>
+        <h1>Testing the model I actually saved</h1>
         <p class="role"><a href="/">Austin Wagner</a></p>
     </div>
 </div>
@@ -24,86 +24,43 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I found that my training pipeline reported a test score for the final
-               model in memory while saving an earlier checkpoint. I changed evaluation to reload
-               the saved weights, then checked the fix on a run where the best checkpoint was not
-               the last. The reported score then described the model the run actually saved.</p>
+            <p class="result">I found that my training code saved the model after 17 passes
+               through the data but reported a test score for the model after 20. Each pass is
+               called an epoch. The model did best on the validation data at epoch 17. Training
+               continued for three more epochs, and my code scored the version still in memory.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>Test evaluation reloaded the checkpoint saved on disk.</dd>
                 <dt>Built with</dt>
-                <dd>PyTorch, GPT-2, Slurm on a university cluster, digest-pinned container
-                    images.</dd>
+                <dd>Python, PyTorch, GPT-2, Slurm, pinned container images.</dd>
+                <dt>Status</dt>
+                <dd>Training service archived with the monorepo.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">Three correct decisions, one wrong model</h2>
+        <h2 class="section">The fix and the test</h2>
         <div class="panel prose">
-            <p>Each of these is defensible alone. The best-checkpoint save overwrites the
-               output directory on every validation improvement, so after the last
-               improvement that directory holds the best epoch. The final-model save is
-               skipped when a best checkpoint exists, which is right, because it would
-               overwrite the selected model with a worse one. Test evaluation then runs
-               against the model still resident in memory.</p>
-            <p>That resident model is the <em>last</em> epoch, not the selected one. So a run
-               with a holdout ends with one model on disk and a different one in memory, and
-               reports a number for the one nobody receives.</p>
-            <div class="callout">
-                <p>Nothing fails. Early stopping behaved correctly, the checkpoint machinery
-                   worked, the evaluation worked. There is no error state anywhere, which is
-                   why the only thing wrong is which object the second feature was pointed
-                   at.</p>
-            </div>
+            <p>I changed the code to reload the saved model before scoring it. My first test passed
+               even with the bug because the last version was also the best. I trained on just
+               <strong>12</strong> lines for <strong>30</strong> epochs so the model would start
+               getting worse on text it hadn't seen. The test now fails if the last version is the
+               best or if the weights in memory differ from the saved weights.</p>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">The test was harder to write than the fix</h2>
+        <h2 class="section">Checking the fix on the cluster</h2>
         <div class="panel prose">
-            <p>The fix is one idea: reload the selected weights before scoring. Reloading
-               from disk rather than from an in-memory copy is the stronger form, because it
-               also proves the artifact is loadable, so a truncated save surfaces at scoring
-               time instead of in whatever consumes it months later.</p>
-            <p>Testing it needs a fixture whose best epoch is <em>not</em> its last, and that
-               is the difficult part. A uniform corpus drives validation down monotonically,
-               measured at <strong>0.3326</strong>, <strong>0.0231</strong>,
-               <strong>0.0046</strong> and <strong>0.0024</strong> across four epochs. When
-               the best epoch is the last one, disk and memory agree whether or not the
-               restore runs, <strong>so the test passes against the very defect it exists to
-               catch</strong>.</p>
-            <p>What worked was twelve training lines over thirty epochs: small enough to
-               memorise, long enough for validation to turn. The test now asserts that
-               premise explicitly and reports itself blind if a later change flattens the
-               curve:</p>
-<pre><code>    best_epoch = min(epochs, key=_val_at)
-    if best_epoch == epochs[-1]:
-        raise AssertionError(
-            f"fixture's best epoch is its last ({best_epoch}); "
-            f"val curve {(...)} "
-            "cannot distinguish a restored model from an unrestored one"
-        )</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/tests/test_base_trainer_best_checkpoint.py">services/Model-Trainer/tests/test_base_trainer_best_checkpoint.py</a>, the premise guard, one expression elided.</p>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">What it cost, and what that does not prove</h2>
-        <div class="panel prose">
-            <p>The same arm, same configuration, before and after: reported test loss
-               <strong>0.8634</strong> against <strong>0.8623</strong>. The published number
-               had been <strong>0.0011</strong> too high, in the direction the mechanism
-               predicts, since a non-selected epoch scores worse than the selected one.</p>
-            <p><strong>That delta is not attributable to the fix.</strong> The two runs were
-               in different environments, one under a conda environment and one inside the
-               pinned image, and I made no attempt to separate the two effects. What is
-               attributable is which model got scored, because the log names it: the restore
-               is recorded three seconds before the test result.</p>
-            <p>Both branches were exercised in one submission rather than asserted separately
-               in unit tests. One arm had a best epoch earlier than its last, so the restore
-               had to fire. The other runs with no holdout, so there is no checkpoint and the
-               restore must correctly do nothing.</p>
+            <p>On August 26, 2026, I reran both configurations on the cluster. On the holdout run,
+               the final epoch scored worse on validation than the best saved epoch, and the log
+               recorded <code>best_checkpoint_restored</code> <strong>3</strong> seconds before the
+               test score (<strong>0.8623</strong>, versus <strong>0.8634</strong> before the fix).
+               On the run with no holdout, there was no saved best checkpoint and the restore
+               skipped cleanly.</p>
+            <p>Because the before and after runs also switched from a conda environment to a pinned
+               container image, I do not credit the <strong>0.0011</strong> test-loss difference to
+               the fix. What the run established is that evaluation reloaded and scored the saved
+               checkpoint.</p>
         </div>
     </div>
 
@@ -113,29 +70,19 @@
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of the wiki page
-               <code>shipped-checkpoint-and-reported-score-can-be-different-models</code> and
-               checked mechanically before this page can deploy. That page carries the
-               scheduler job IDs, the artifact digest and byte count, and a section naming
-               which evidence supports which claim.</p>
-            <p><strong>Known limits.</strong> One run on each side of the fix, so the
-               agreement of the two best-validation losses to four decimals across a conda
-               environment and a container is an observation rather than a result, and the
-               page says so. The comparability consequence, that two arms shipping different
-               epochs are not the same kind of object, is a reading rather than something
-               either manifest records. Every figure and every mechanism claim on this page
-               was re-checked against the current training code on 2026-09-14 and holds.</p>
+            <p>Cluster run logs (August 25 and 26, 2026) live in private research notes; the
+               training code and regression tests are pinned at <code>d896845</code> in the
+               archived <code>API</code> repository.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The wiki page with the job ids, the artifact digest and the log lines is in the author's private research wiki.</li>
-                <li>The restore, with its docstring naming the run that motivated it: <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/core/services/training/base_trainer_checkpoints.py">base_trainer_checkpoints.py</a>, which logs <code>best_checkpoint_restored</code>; the reload from disk it calls: <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/core/services/training/reload.py">reload.py</a>.</li>
-                <li>The test quoted above, and the two that exercise each branch of the restore: <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/tests/test_base_trainer_best_checkpoint.py">test_base_trainer_best_checkpoint.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/tests/test_reload_shipped_weights.py">test_reload_shipped_weights.py</a>.</li>
-                <li>The cluster runs went through <a href="/preview/research-cluster-submission/">the submission tool described on this site</a>.</li>
-                <li>This article's manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/scoring-a-model-you-do-not-ship/provenance.json">provenance.json</a>.</li>
+                <li>Training order of operations and disk reload at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/core/services/training/base_trainer.py#L144-L154">base_trainer.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/core/services/training/base_trainer_checkpoints.py#L89-L99">base_trainer_checkpoints.py</a>, and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/core/services/training/reload.py">reload.py</a>.</li>
+                <li>Regression tests at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/tests/test_base_trainer_best_checkpoint.py#L275-L312">test_base_trainer_best_checkpoint.py</a> and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/tests/test_reload_shipped_weights.py">test_reload_shipped_weights.py</a>.</li>
+                <li>Cluster logs, job IDs, and artifact digests live in private research notes and cannot be linked publicly.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/scoring-a-model-you-do-not-ship/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

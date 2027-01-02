@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reproducible GPU inference &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -24,89 +24,44 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">Different graphics cards sometimes reported the same loss while
-               producing different underlying tensors. I fixed the arithmetic order in inference,
-               then compared the outputs across cards. The recorded full-corpus runs and smaller
-               cross-card probes matched bit for bit.</p>
+            <p class="result">I got exactly the same GPT-2 scores on five graphics cards for all
+               2,627 questions. I made each card add the numbers in the same order.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>Bit-identical outputs in the recorded full-corpus runs and smaller cross-card probes.</dd>
                 <dt>Built with</dt>
-                <dd>PyTorch, CUDA, cuBLASLt, GPT-2; V100, A30, A100, L40S, RTX 3090 Ti,
-                    3070 Ti, GTX 1630, RTX PRO 6000.</dd>
+                <dd>Python, PyTorch, CUDA, cuBLASLt, GPT-2.</dd>
+                <dt>Status</dt>
+                <dd>Kernels and probes archived with the monorepo.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">What was actually wrong</h2>
+        <h2 class="section">Why settings alone fell short</h2>
         <div class="panel prose">
-            <p>The disagreement looked like a threshold: cards agreed below a certain model size and
-               diverged above it. That reading was wrong, and finding out cost the most time.</p>
-            <p>Running matrix multiplications in isolation and fingerprinting the whole output
-               tensor rather than the final loss showed <strong>six of eight shapes producing three
-               different tensors on three cards</strong>, including shapes whose reported losses
-               were bit-identical. The cards were never computing alike. The difference simply
-               did not survive being reduced to one number.</p>
-            <p>So the threshold was not where cards begin to disagree. It was where a disagreement
-               already present grew big enough to move the last bit of a number someone reads.</p>
+            <p>Checking only the final loss hid disagreements between cards. On a small GPT-2 probe,
+               a V100, an A30, and an A100 reported the same rounded loss even though
+               <strong>42</strong> of <strong>52</strong> intermediate tensors differed between
+               the V100 and the Ampere cards.</p>
+            <p>I disabled split-K reductions in cuBLASLt (<code>CUBLASLT_WORKSPACE_SIZE=0</code>)
+               and pinned PyTorch attention to its math backend. With just the two settings
+               changed, only <strong>156</strong> to <strong>1,650</strong> scores matched
+               exactly, depending on which two of the four cards I compared.</p>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">Three interventions, and what each was worth</h2>
+        <h2 class="section">Fixing the addition order and what it cost</h2>
         <div class="panel prose">
-            <div class="tablewrap">
-            <table>
-                <thead><tr><th>Intervention</th><th>What it fixed</th><th>Left over</th></tr></thead>
-                <tbody>
-                    <tr><td>Remove the vendor's split-K reduction</td><td class="num">isolated matmuls 2 of 8 &rarr; 8 of 8</td><td>attention untouched</td></tr>
-                    <tr><td>Pin attention to its math backend</td><td class="num">198 of 900 score comparisons exact</td><td>the projections still differ</td></tr>
-                    <tr><td>Own the reduction order</td><td class="num"><strong>2,627 of 2,627, every pair</strong></td><td>one Turing card, since closed</td></tr>
-                </tbody>
-            </table>
-            </div>
-            <p>The first two are configuration. The third is not: it stops asking the vendor library
-               for the sum and accumulates in a fixed order, so the arithmetic is the program's
-               rather than the device's. The kernel package states the contract:</p>
-<pre><code>THE ORDER CONTRACT, WHICH IS THE WHOLE PACKAGE. Every output element is
-produced by ONE thread as a strictly ascending-k sequence of
-``acc = acc + x*w`` -- separate multiply, separate add, two roundings --
-(...) Compiled with ``--fmad=false`` so the
-compiler cannot contract the pair into one fused rounding, and with no
-fast-math anywhere so it cannot reassociate. Parallelism lives ACROSS
-output elements; within one element nothing is parallel, which is why SM
-count, tile scheduling and occupancy -- everything that differs between
-cards -- cannot touch the bits.</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/d89684561/clients/OrderedKernels/src/ordered_kernels/kernels.py">clients/OrderedKernels/src/ordered_kernels/kernels.py</a>, module docstring, one clause elided.</p>
-            <p>A GTX 1630 then broke the identity at <strong>147 of 150</strong>, the only card ever
-               to. The three divergent items were not the long ones; one was the shortest in the set.
-               A stage probe at those exact sequence lengths named the operation: the value product
-               inside attention, at 15- and 16-token sequences. Owning that closed the card.</p>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">What it costs</h2>
-        <div class="panel prose">
-            <p>Between 0% and 13% per matrix multiply at a realistic batch size, several measurements
-               negative. An earlier version of this measurement reported up to <strong>+84%</strong>
-               and argued for the wrong decision: it was taken at a single 64-token sequence.
-               Sweeping the batch dimension shows the cost collapses between 64 and 128 rows and
-               never returns: one doubling, and any real workload is already past it.</p>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">What the result does not establish</h2>
-        <div class="panel prose">
-            <p>A run with no divergences bounds a rate; it does not establish zero. The exact
-               Clopper-Pearson bound on the tightest row is <strong>0.114%</strong>, and pooled
-               across the battery <strong>0.072%</strong>. Measured against the scale this operates
-               at, where one divergence in a full 2,627-item run is 0.0381%, <strong>none of those
-               rows excludes it.</strong></p>
-            <p>Bit-identity across a corpus also says nothing about whether a fresh pair of runs
-               reproduces it. That was observed once.</p>
+            <p>Replacing the vendor matrix multiplications with a fixed addition order brought all
+               five cards (V100, A30, A100, L40S, and RTX 3090 Ti across Linux and Windows) to
+               exact agreement on all <strong>2,627</strong> questions.</p>
+            <p>On a GTX 1630, three of the first <strong>150</strong> scores still differed. I
+               traced the difference to one multiplication inside the model's attention
+               calculation. After I fixed the order of all three sums in that calculation, the
+               GTX 1630 matched the RTX 3090 Ti on all <strong>2,627</strong> questions.</p>
+            <p>The fixed order came at a cost. On an RTX 3090 Ti, scoring <strong>20</strong>
+               questions took <strong>214.94</strong> seconds with my reference implementation and
+               <strong>1.23</strong> seconds with the standard library.</p>
         </div>
     </div>
 
@@ -116,30 +71,18 @@ cards -- cannot touch the bits.</code></pre>
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of a wiki page and checked
-               mechanically before this page can deploy. The wiki carries the per-figure footnotes,
-               the container image digests, the scheduler job IDs and the controls that were run
-               rather than assumed:
-               <code>a-loss-agrees-where-the-computation-does-not</code> and
-               <code>cross-gpu-agreement-is-recoverable-by-disabling-split-k</code>.</p>
-            <p><strong>Known limits.</strong> Timing figures are per-GEMM, not end-to-end; nothing
-               here times a full forward pass or a training step. The isolated-matmul campaign
-               records its container as content-addressed but does not carry that image's digest, so
-               those runs are checkable by date, driver and card rather than by digest. Until
-               2026-09-14 this page said nine GPUs across five generations; the source page's
-               own roster names eight models across six families, and it had miscounted the
-               cards while this page had miscounted the families.</p>
+            <p>Full-corpus (2,627 questions) measurements ran in September 2026 across the V100,
+               A30, A100, L40S, RTX 3090 Ti, and GTX 1630.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The two wiki pages carrying every footnote, job id and image digest are in the author's private research wiki.</li>
-                <li>The fixed-order kernels are public: <a href="https://github.com/wagner-austin/API/tree/d89684561/clients/OrderedKernels">API/clients/OrderedKernels</a>, with the contract quoted above in <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/OrderedKernels/src/ordered_kernels/kernels.py">kernels.py</a>.</li>
-                <li>The isolated-matmul and forward-trace probes: <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/cli/gemm_benchmark.py">gemm_benchmark.py</a> and <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/cli/probe_trace.py">probe_trace.py</a> in Model-Trainer; the rank-one reduction instrument the kernels match is <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/core/services/model/deterministic_gemm.py">deterministic_gemm.py</a>.</li>
-                <li>The cluster runs were submitted through <a href="/preview/research-cluster-submission/">the submission tool described on this site</a>, whose ledger carries each job id named in the wiki.</li>
-                <li>This article's manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/reproducible-gpu-inference/provenance.json">provenance.json</a>.</li>
+                <li>Fixed-order CUDA kernels in the archived repository at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/tree/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/OrderedKernels">clients/OrderedKernels</a> and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/OrderedKernels/src/ordered_kernels/kernels.py#L1-L35">kernels.py</a>.</li>
+                <li>Benchmark, trace, and reference modules at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/cli/gemm_benchmark.py">gemm_benchmark.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/cli/probe_trace.py">probe_trace.py</a>, and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/core/services/model/deterministic_gemm.py">deterministic_gemm.py</a>.</li>
+                <li>Per-run logs, job IDs, and timing records live in private research notes and cannot be linked publicly.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/reproducible-gpu-inference/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

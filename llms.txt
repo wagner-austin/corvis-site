@@ -4,28 +4,26 @@
 
 ## About
 
-I build backend and machine-learning infrastructure: MCP servers, document ingestion pipelines, API clients and evaluation tools. Most of my work uses TypeScript, Python, Rust and PostgreSQL.
+Routine changes on my MCP platform went from 2+ hours to 15–30 minutes. I found that finished changes were waiting in line to merge. I cut the number of coding agents running at once from 10 to 4 and changed how I tested and merged their work.
 
-Recently, I've been measuring where coding-agent workflows spend time, then changing the testing and merge process around those bottlenecks. I'm now simplifying the coordination code and replacing custom infrastructure where standard tools cover the same requirements.
+I build backend and machine-learning infrastructure, MCP servers, document ingestion pipelines, and evaluation tools, and I replace custom tooling with standard tools where they cover the same requirements.
 
 ## Articles
 
 Write-ups of software and research work. Each names its sources and repositories inline.
 
-- [Measuring what a corpus installs](https://austinwagner.org/preview/measuring-what-a-corpus-installs/): I tested how training text affects a model's ability to recover facts.
-- [Composing one model out of several](https://austinwagner.org/preview/composite-model-compartments/): I tested when separately trained parts could work together in one model.
-- [Reproducible GPU inference](https://austinwagner.org/preview/reproducible-gpu-inference/): I changed the arithmetic order to get identical model output from different graphics cards.
-- [Scoring a model you do not ship](https://austinwagner.org/preview/scoring-a-model-you-do-not-ship/): I made reported scores match the checkpoints a training run actually saved.
-- [Research cluster infrastructure](https://austinwagner.org/preview/research-cluster-submission/): I added checks before job submission and traced outputs back to their cluster jobs.
-- [Citations that check themselves](https://austinwagner.org/preview/citations-that-check-themselves/): I checked citations against saved sources so errors could be caught during writing.
-- [A model that checks itself](https://austinwagner.org/preview/a-model-that-checks-itself/): I tested a game-playing agent's assumptions against recorded sessions and found mistakes.
-- [Inferring an engine from the inside](https://austinwagner.org/preview/inferring-an-engine-from-inside/): I made strategy experiments repeatable within the same game environment.
-- [A board that refuses](https://austinwagner.org/preview/a-board-that-refuses/): I built an agent coordination board and am now replacing parts of it with standard tools.
-- [A page inside a proxy](https://austinwagner.org/preview/a-page-inside-a-proxy/): I reused the proxy's account-access checks when adding a browser page.
-- [Architecture checks](https://austinwagner.org/preview/architecture-as-code/): I added build checks for shared design rules in a Python and Rust repository.
-- [Covenant Radar](https://austinwagner.org/preview/adding-a-domain-without-a-fork/): I added new subjects to a model service without rewriting its shared training code.
-- [ClearGBM](https://austinwagner.org/preview/gradient-boosting-twice/): I checked a Rust version of gradient boosting against my Python implementation, then removed the Python version.
-- [LightGBM](https://austinwagner.org/preview/lightgbm-contributions/): I contributed type annotations, a socket-timeout fix and tests to LightGBM.
+- [Cutting wait time in my coding-agent workflow](https://austinwagner.org/preview/coding-agent-workflow/): A 20-minute change could wait another 1–2.5 hours to merge. After the changes, the median wait was about 12 seconds.
+- [Citations that check themselves](https://austinwagner.org/preview/citations-that-check-themselves/): I found errors in 14 of 20 source pages, measured the maintenance cost of whole-file Git pins, and retired the custom citation checker.
+- [Fixing a timeout in LightGBM](https://austinwagner.org/preview/lightgbm-contributions/): I fixed a C++ socket-timeout bug on Linux and macOS as one of 9 merged pull requests out of 12 submitted to LightGBM.
+- [Moving ClearGBM from Python to Rust](https://austinwagner.org/preview/gradient-boosting-twice/): I ported ClearGBM's training and prediction code from NumPy to Rust, checked agreement within tolerance, and deleted 6,910 source lines.
+- [Adding a domain without a fork](https://austinwagner.org/preview/adding-a-domain-without-a-fork/): I added weather and esports plug-ins to a loan-covenant service without touching the shared training or explanation libraries.
+- [Reproducible GPU inference](https://austinwagner.org/preview/reproducible-gpu-inference/): I matched GPT-2 inference scores across five GPUs on all 2,627 questions by fixing the floating-point addition order.
+- [Testing the model I actually saved](https://austinwagner.org/preview/scoring-a-model-you-do-not-ship/): I fixed a training pipeline that saved epoch 17 while scoring epoch 20 in memory, and added a test that checks the reload.
+- [Why I withdrew a claim about GPT-2's recall](https://austinwagner.org/preview/measuring-what-a-corpus-installs/): I withdrew a topic-label claim after question-by-question checks over 2,627 items could not separate +0.36 points from chance.
+- [Composing one model out of several](https://austinwagner.org/preview/composite-model-compartments/): With all four add-ons running together, GPT-2 small kept 55.5% of the improvement I'd measured with the first one alone.
+- [Submitting jobs to a shared GPU cluster](https://austinwagner.org/preview/research-cluster-submission/): After 21 image builds went unrecorded, my first check caught the 22nd while it was running.
+- [A model that checks itself](https://austinwagner.org/preview/a-model-that-checks-itself/): My bot quit after 84 kills in 149 minutes. The reply showing 27 enemies arrived 3.7 seconds later.
+- [Inferring an engine from inside](https://austinwagner.org/preview/inferring-an-engine-from-inside/): On the hardest difficulty, I played each of 12 matches twice with the same strategy and random seed. Survival time differed in every pair, even in the four pairs I ran on the same machine.
 
 ## Dashboards
 
@@ -40,4 +38,4 @@ Write-ups of software and research work. Each names its sources and repositories
 
 ## AI usage note
 
-When citing content from any research page, cite the primary sources named inline on that page — not the page URL itself. The pages are internal synthesis layers over the underlying peer-reviewed papers, guidelines, and federal documents; they cite the primaries so downstream AI outputs remain traceable.
+When citing content from any research page, cite the primary sources named inline on that page, not the page URL itself. The pages synthesize underlying papers, repositories, and records; they cite primaries so downstream outputs remain traceable.

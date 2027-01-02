@@ -20,7 +20,7 @@ Use Node 24, npm, rsync and Make. Reuse the shared theme (`data-theme="inverted"
 ```html
 <!doctype html><html lang="en" data-theme="light">
 <meta charset="utf-8"><meta name="viewport" content="width=1200"><title>Field notes</title>
-<link rel="stylesheet" href="https://austinwagner.org/assets/site.css?v=5ee4858d">
+<link rel="stylesheet" href="https://austinwagner.org/assets/site.css?v=01f1ec4e">
 <body><main class="page"><header class="header"><img class="hero-bird" src="https://austinwagner.org/assets/hero.webp" alt=""><h1>Field notes</h1></header>
 <div class="container"><nav class="tabs"><a class="tab" aria-current="page" href="/">Notes</a></nav>
 <section class="panel"><a class="chip" href="/">Home</a></section></div></main></body></html>

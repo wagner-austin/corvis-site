@@ -1,18 +1,8 @@
 {
   "deliverable": "preview/adding-a-domain-without-a-fork/index.html",
-  "demonstrates": "Generalised a single-subject risk-prediction service into a pluggable-domain architecture and then added two domains behind one protocol, with the two shared training and explanation libraries untouched by either addition and the plug-in seam itself corrected by the second and deferred by the third; twelve swappable model backends and forty real datasets underneath.",
+  "demonstrates": "Added weather and esports plug-ins to a loan-covenant prediction service without changing the shared training or explanation libraries.",
   "claims": [
-    {"figure": "0", "wiki": "me", "wiki_page": "covenant-radar", "section": "What adding the second and third domains changed", "note": "Files under libs/covenant_ml or libs/covenant_nn touched by either domain-adding commit, from git show --stat on 71da28c30 and c3d9ad8e5."},
-    {"figure": "37", "wiki": "me", "wiki_page": "covenant-radar", "section": "What adding the second and third domains changed", "note": "Lines added to domains/protocols.py by the weather commit."},
-    {"figure": "62", "wiki": "me", "wiki_page": "covenant-radar", "section": "What adding the second and third domains changed", "note": "Lines removed from domains/protocols.py by the weather commit."},
-    {"figure": "4", "wiki": "me", "wiki_page": "covenant-radar", "section": "What adding the second and third domains changed", "note": "Lines added to streaming/generic_worker.py by the weather commit."},
-    {"figure": "6", "wiki": "me", "wiki_page": "covenant-radar", "section": "What adding the second and third domains changed", "note": "Lines removed from streaming/generic_worker.py by the weather commit."},
-    {"figure": "40", "wiki": "me", "wiki_page": "covenant-radar", "section": "The rest of the machinery", "note": "Real public dataset directories under data/external, counted as directories. The same string is also the lines added to domains/registry.py by the esports commit, which resolves under the section 'What adding the second and third domains changed'."},
-    {"figure": "17", "wiki": "me", "wiki_page": "covenant-radar", "section": "What adding the second and third domains changed", "note": "Lines removed from domains/registry.py and, separately, from generic_worker_entry.py by the esports commit; both are 17."},
-    {"figure": "38", "wiki": "me", "wiki_page": "covenant-radar", "section": "What adding the second and third domains changed", "note": "Lines added to generic_worker_entry.py by the esports commit."},
-    {"figure": "12", "wiki": "me", "wiki_page": "covenant-radar", "section": "Twelve model backends behind one interface", "note": "Model backends behind one interface, 7 classifiers plus 5 regressors, re-read from the two Literals on 2026-09-14."},
-    {"figure": "7", "wiki": "me", "wiki_page": "covenant-radar", "section": "Twelve model backends behind one interface", "note": "Classifier backends, the members of BackendName in covenant_ml/types.py."},
-    {"figure": "5", "wiki": "me", "wiki_page": "covenant-radar", "section": "Twelve model backends behind one interface", "note": "Regressor backends, the members of RegressorBackendName in covenant_ml/types_regression.py."}
+    {"figure": "2", "source": "https://github.com/wagner-austin/API/tree/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/covenant-radar-api/src/covenant_radar_api/domains", "note": "Two domain plug-ins added under domains/ (weather and esports) in commits 71da28c30 and c3d9ad8e5, both leaving libs/ untouched."}
   ],
-  "allowed_non_figures": []
+  "allowed_non_figures": ["2026", "26", "71da28c30", "c3d9ad8e5", "d896845"]
 }

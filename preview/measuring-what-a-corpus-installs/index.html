@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
-<title>Measuring what a corpus installs &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why I withdrew a claim about GPT-2's recall &middot; Austin Wagner</title>
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -15,7 +15,7 @@
         <img class="hero-bird" src="/assets/hero.webp" alt="" aria-hidden="true">
     </a>
     <div class="hero-text">
-        <h1>Measuring what a corpus installs</h1>
+        <h1>Why I withdrew a claim about GPT-2's recall</h1>
         <p class="role"><a href="/">Austin Wagner</a></p>
     </div>
 </div>
@@ -24,95 +24,49 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I tested whether changes to training text helped a language model
-               recover facts from that text. Reordering sentences improved recall in the measured
-               runs, while adding domain markers did not. Mixing in general web text made recall
-               worse.</p>
+            <p class="result">I withdrew my claim that adding a topic label to each paragraph
+               helped GPT-2 recall facts. Accuracy rose by 0.36 percentage points, but I couldn't
+               distinguish that change from chance.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>Paired tests found no domain-marker effect on the measured corpus.</dd>
                 <dt>Built with</dt>
-                <dd>Python, PyTorch, GPT-2, Slurm on a university cluster.</dd>
+                <dd>Python, PyTorch, GPT-2, Slurm.</dd>
+                <dt>Status</dt>
+                <dd>Training service archived with the monorepo.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">The floor is the finding nobody publishes</h2>
+        <h2 class="section">What changed accuracy and what did not</h2>
         <div class="panel prose">
-            <p>Establishing that an unexposed model already answers <strong>52.3%</strong> of
-               the items, against <strong>25.0%</strong> by chance, is what makes every later
-               number interpretable. Surrounding prose constrains a masked value far more than
-               the chance baseline suggests, so an intervention that lifts raw accuracy to
-               sixty percent has done almost nothing.</p>
-            <p>A floor established after the results is a floor chosen with knowledge of the
-               answer.</p>
+            <p>I built <strong>2,627</strong> four-choice fill-in-the-blank questions masking
+               numeric values from my own notes. Before any extra training, plain GPT-2 already
+               answered <strong>52.3%</strong> correctly against a <strong>25.0%</strong> random
+               baseline because surrounding sentences constrained the answer.</p>
+            <p>I trained GPT-2 three times with topic labels and three times without them. I used
+               the same <strong>2,627</strong> questions every time. My first analysis compared
+               average scores and missed which answers changed. When I compared answers question by
+               question within each pair of runs, I couldn't tell whether the <strong>0.36</strong>
+               percentage point gain was more than chance.</p>
+            <p>Adding seven parts web text to one part notes lowered accuracy by
+               <strong>6.14</strong> percentage points compared with training on the notes alone. I
+               then added topic labels to the mixture. Compared with that labeled version, training
+               on copies with the sentences shuffled raised accuracy by <strong>2.94</strong>
+               percentage points.</p>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">What survived and what did not</h2>
+        <h2 class="section">How the same file ended up in all three sets</h2>
         <div class="panel prose">
-            <div class="tablewrap">
-            <table>
-                <thead><tr><th>Contrast</th><th>Mean</th><th>Verdict</th></tr></thead>
-                <tbody>
-                    <tr><td>Dilution with web text</td><td class="num">&minus;6.14</td><td>decisive, every seed</td></tr>
-                    <tr><td>Sentence-permuted copies</td><td class="num">+2.94</td><td>decisive, every seed</td></tr>
-                    <tr><td>Domain marker</td><td class="num">+0.36</td><td>not distinguishable from noise</td></tr>
-                    <tr><td>Marker with cooldown</td><td class="num">&minus;0.22</td><td>null</td></tr>
-                    <tr><td>Marker with loss-masking</td><td class="num">+0.06</td><td>null, seeds disagree on sign</td></tr>
-                </tbody>
-            </table>
-            </div>
-            <p>The marker intervention is inert here under all three conditions its source
-               specifies, supplied individually and together. That is a published result
-               failing to replicate on a different corpus type, and reporting it plainly is
-               the point.</p>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">The error I corrected in my own analysis</h2>
-        <div class="panel prose">
-            <p>An earlier version of this reported markers as a real effect, on a one-sample
-               t of <strong>14.0</strong> over three per-seed differences. That was an
-               artifact. The arms share one deterministic item set, so the same items are
-               consistently easy or hard, and the small spread was measuring that correlation
-               rather than the effect.</p>
-            <p>The paired test over all <strong>2,627</strong> items finds nothing. The
-               finding was retracted and the page rewritten. This is precisely the failure
-               mode paired testing exists to prevent, and I walked into it before catching
-               it.</p>
-            <div class="callout">
-                <p>A suspiciously clean t-statistic is a reason to check the independence
-                   assumption, not a reason to celebrate.</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">What the controls turned up</h2>
-        <div class="panel prose">
-            <p>Writing the controls section surfaced a real defect in the training service:
-               the corpus splitter divides by file, and its single-file branch returns the
-               same file as train, validation and test. Every arm's corpus is a single file,
-               so every validation and test loss in every run manifest is a training-set loss,
-               and so is every end-to-end training test in that service, <strong>91</strong>
-               fixtures deep.</p>
-            <p>The published results are unaffected, and that is checkable rather than
-               asserted: no arm uses validation loss for anything, and the cloze set is the
-               only cross-arm metric. The defect was pinned with a test that declared it known, so
-               a fix would turn the test red; the fix landed three days later, splitting a
-               one-file corpus by line, and that test became the fix's own:</p>
-<pre><code>def test_split_corpus_single_file_partitions_its_lines_disjointly(tmp_path: Path) -&gt; None:
-    """The headline fix: one file yields a real holdout, not itself three times.
-
-    (...) Asserted as the exact three tuples, because the defect
-    this replaces -- returning the whole corpus as all three partitions -- also
-    satisfies "validation is non-empty".
-    """</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/tests/test_corpus_and_dataset_edges.py">services/Model-Trainer/tests/test_corpus_and_dataset_edges.py</a>, one sentence elided; the fix is commit <a href="https://github.com/wagner-austin/API/commit/3ce75c2f0">3ce75c2f0</a>.</p>
+            <p>Checking my evaluation controls turned up a bug in the training service: when given
+               a single corpus file, <code>dataset_builder.py</code> returned the same file as
+               train, validation, and test (affecting <strong>91</strong> test fixtures and every
+               run's logged validation loss). The 2,627-question results were unaffected because
+               none of the runs used validation loss.</p>
+            <p>I fixed the splitter in commit <a href="https://github.com/wagner-austin/API/commit/3ce75c2f07a2525250eda7d29e997faaf6fdd147"><code>3ce75c2f0</code></a>
+               (August 20, 2026) to partition single-file corpora by line, and kept a test checking
+               that train, validation, and test share no lines.</p>
         </div>
     </div>
 
@@ -122,34 +76,20 @@
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of the wiki page
-               <code>extraction-ablation</code> and checked mechanically before this page can
-               deploy. The underlying experiment has its own page in a second wiki carrying
-               the per-arm data and the primary sources the interventions come from.</p>
-            <p><strong>Known limits.</strong> The scale question is answered further than
-               this page goes and not in the direction it looks: a four-rung arm has since run
-               to <strong>1.5</strong> billion parameters, where the marker contrast turns
-               negative rather than staying null. That
-               is <em>not</em> evidence the effect emerges at scale, because the instrument
-               sharpens by a factor of thirteen down the ladder, so the largest rung may simply
-               be the first with the power to see something present throughout. A claim about
-               statistical power, not about models, and unresolved. The augmentation arm is
-               reported as a lower bound rather than as the intervention, because coverage was
-               measured rather than assumed: of the prose sentences available, only
-               <strong>6.21%</strong> admit a deterministic rewrite. There is no public
-               repository to link for the corpus, which is the author's own wiki. Until
-               2026-09-14 this page described the split defect as pinned and open; it had been
-               fixed on 2026-08-20.</p>
+            <p>All per-arm accuracies and contrasts were measured on August 17, 2026 and recomputed
+               from private per-item outcome files on September 14, 2026. The evaluation corpus is
+               private and cannot be linked.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The corpus, the generator and the per-item outcome files are in the author's private research wiki; every accuracy and contrast above was recomputed from those files on 2026-09-14 and matched to two decimals.</li>
-                <li>The training and scoring service: <a href="https://github.com/wagner-austin/API/tree/d89684561/services/Model-Trainer">API/services/Model-Trainer</a>; the splitter, <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/core/services/training/dataset_builder.py">dataset_builder.py</a>; the defect's pin, <a href="https://github.com/wagner-austin/API/commit/1278c605">1278c605</a>.</li>
-                <li>The interventions tested: metadata conditioning, <a href="https://arxiv.org/abs/2501.01956">Gao et al. 2025</a>; the extraction-versus-memorisation result the instrument rests on, <a href="https://arxiv.org/abs/2309.14316">Allen-Zhu and Li 2024</a>.</li>
-                <li>This article's manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/measuring-what-a-corpus-installs/provenance.json">provenance.json</a>.</li>
+                <li>Splitter and disjoint-partition test in the archived repository at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/core/services/training/dataset_builder.py#L139-L160">dataset_builder.py</a> and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/tests/test_corpus_and_dataset_edges.py#L107-L125">test_corpus_and_dataset_edges.py</a>.</li>
+                <li>Single-file splitter fix commit: <a href="https://github.com/wagner-austin/API/commit/3ce75c2f07a2525250eda7d29e997faaf6fdd147">3ce75c2f0</a> (August 20, 2026).</li>
+                <li>Related papers tested: <a href="https://arxiv.org/abs/2501.01956">Gao et al. 2025</a> (metadata conditioning) and <a href="https://arxiv.org/abs/2309.14316">Allen-Zhu and Li 2024</a> (extraction versus memorization).</li>
+                <li>The evaluation corpus and per-item outcome files live in private notes and cannot be linked publicly.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/measuring-what-a-corpus-installs/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

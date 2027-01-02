@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adding a domain without a fork &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -24,78 +24,37 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I built a loan-covenant prediction service, then adapted it for
-               weather and esports. The shared training and explanation libraries stayed unchanged.
-               I changed the plug-in interface and worker wiring to connect the new subjects to
-               those libraries.</p>
+            <p class="result">I added two plug-ins to a service I'd built to predict whether
+               borrowers would break the terms of a loan. Neither change touched the shared
+               libraries for training models or explaining predictions.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>Weather and esports reused the shared training and explanation libraries.</dd>
                 <dt>Built with</dt>
-                <dd>Python, PyTorch, XGBoost, LightGBM, Optuna, Kafka on Confluent Cloud.</dd>
+                <dd>Python, PyTorch, XGBoost, LightGBM, Optuna, Kafka.</dd>
+                <dt>Status</dt>
+                <dd>Archived with the rest of the monorepo.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">The claim, stated exactly</h2>
+        <h2 class="section">What changed for weather and esports</h2>
         <div class="panel prose">
-            <p>Pluggability is easy to assert and the assertion is usually worth nothing, so
-               here is the version git can check. Weather and esports each implement one
-               protocol and register. Covenant, being first, is served by the service
-               directly and is not itself a plug-in.</p>
-            <div class="tablewrap">
-            <table>
-                <thead><tr><th>Domain added</th><th>Shared libraries touched</th><th>Plug-in seam touched</th></tr></thead>
-                <tbody>
-                    <tr><td>weather</td><td class="num">0 files</td><td><code>DomainProtocol</code> reshaped (<strong>37</strong> lines added, <strong>62</strong> removed) and the generic worker's call into it (<strong>4</strong> added, <strong>6</strong> removed)</td></tr>
-                    <tr><td>esports</td><td class="num">0 files</td><td>the registry moved from instances to factories (<strong>40</strong> added, <strong>17</strong> removed) and the entry point with it (<strong>38</strong> added, 17 removed)</td></tr>
-                </tbody>
-            </table>
-            </div>
-            <p>So the training and explanation code never learned that weather or esports
-               exist. The protocol did: the second domain is where decode-and-extract became
-               one call the domain owns, and the third is where construction was deferred so
-               a deployment running only esports never loads weather's fitted state. That is
-               what the second and third implementations are for.</p>
-<pre><code>class DomainProtocol(Protocol):
-    """Protocol that all domain implementations must satisfy.
-
-    A domain provides event codecs, feature extraction, alert context
-    generation, and Kafka topic configuration. The GenericStreamingWorker
-    delegates all domain-specific logic through this protocol.
-    """</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/d89684561/services/covenant-radar-api/src/covenant_radar_api/domains/protocols.py">services/covenant-radar-api/src/covenant_radar_api/domains/protocols.py</a>, the protocol both plug-ins implement.</p>
+            <p>The original loan-covenant flow stayed directly inside the service rather than
+               behind a plug-in. Weather and esports were the two plug-ins I added.</p>
+            <p>For weather, I let the plug-in read each observation and turn it into model inputs
+               in one step. Adding esports exposed a different problem. Loading every plug-in at
+               startup would have required weather files just to process a match. I changed the
+               service to load only the selected plug-in and tested the esports setup without any
+               weather configuration.</p>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">Rules and models kept deliberately apart</h2>
+        <h2 class="section">Keeping rules separate from risk scores</h2>
         <div class="panel prose">
-            <p>Covenant compliance is exact rule evaluation: formulas, thresholds,
-               frequencies. Breach <em>risk</em> is the learned path. They are separate code
-               paths on purpose.</p>
-            <p>Conflating them would make a compliance answer probabilistic, which is worse
-               than useless. A lender asking whether a borrower is in breach needs an exact
-               answer from the contract terms, not a confidence score. The temptation is real
-               because one model could nominally produce both.</p>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">Substitutable underneath, stable on top</h2>
-        <div class="panel prose">
-            <p>The same idea runs through the model layer and the explanation layer. Twelve
-               backends sit behind one interface, including gradient boosting I wrote from
-               scratch competing against the production libraries in the same harness, and
-               they are selectable per request.</p>
-            <p>Explainability follows the model rather than the endpoint: permutation
-               importance for anything, SHAP tree explanations for tree models, plain and
-               integrated gradients for the neural ones. One contract, three strategies,
-               chosen by what is actually loaded.</p>
-            <p>Training on <strong>40</strong> real public credit, loan, default and
-               bankruptcy datasets rather than generated data is the unglamorous half.
-               Synthetic data is the usual shortcut, and it flatters everything.</p>
+            <p>I kept rule-based covenant checks separate from learned risk scoring. Formula
+               evaluation and breach rules lived in <code>covenant_domain</code> so a contract
+               threshold check returned an exact answer rather than a probability.</p>
         </div>
     </div>
 
@@ -105,29 +64,19 @@
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of the wiki page
-               <code>covenant-radar</code> and checked mechanically before this page can
-               deploy. That page records how each count is reproduced and three ways of
-               getting it wrong, including one met while re-checking for this article.</p>
-            <p><strong>Known limits.</strong> No accuracy figures are claimed here: this is
-               a statement about architecture, not about how well the models score. The
-               headline has been corrected twice. The source page first said all three
-               domains were plug-ins, and two are. Then, until 2026-09-14, this page said the
-               two additions touched the shared machinery "not at all"; the commits that
-               added them show the protocol, worker and registry edited, and only the
-               libraries untouched, so it now says that.</p>
+            <p>The zero-library-change result covers the weather (<code>71da28c30</code>) and
+               esports (<code>c3d9ad8e5</code>) commits on July 26, 2026 (UTC) in the archived
+               <code>API</code> repository.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The service: <a href="https://github.com/wagner-austin/API/tree/d89684561/services/covenant-radar-api">API/services/covenant-radar-api</a>; the two plug-ins under <a href="https://github.com/wagner-austin/API/tree/d89684561/services/covenant-radar-api/src/covenant_radar_api/domains">domains/</a>.</li>
-                <li>The two commits the table is read from: <a href="https://github.com/wagner-austin/API/commit/71da28c30">71da28c30</a> (weather) and <a href="https://github.com/wagner-austin/API/commit/c3d9ad8e5">c3d9ad8e5</a> (esports).</li>
-                <li>The 7 classifiers: <code>BackendName</code> in <a href="https://github.com/wagner-austin/API/blob/d89684561/libs/covenant_ml/src/covenant_ml/types.py">libs/covenant_ml/src/covenant_ml/types.py</a>; the 5 regressors: <code>RegressorBackendName</code> in <a href="https://github.com/wagner-austin/API/blob/d89684561/libs/covenant_ml/src/covenant_ml/types_regression.py">types_regression.py</a>.</li>
-                <li>The explainer registry and which backends each supports: <a href="https://github.com/wagner-austin/API/blob/d89684561/libs/covenant_ml/src/covenant_ml/explainers/__init__.py">explainers/__init__.py</a>.</li>
-                <li>The 40 datasets: <a href="https://github.com/wagner-austin/API/tree/d89684561/services/covenant-radar-api/data/external">data/external/</a>, one directory each.</li>
-                <li>This article's manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/adding-a-domain-without-a-fork/provenance.json">provenance.json</a>.</li>
+                <li>Domain commits: <a href="https://github.com/wagner-austin/API/commit/71da28c30a9c17c36e1d13ab4ba104d31efbc3e4">71da28c30</a> (weather) and <a href="https://github.com/wagner-austin/API/commit/c3d9ad8e55224928d72f4086c6da1170365c5b01">c3d9ad8e5</a> (esports).</li>
+                <li>Esports startup test without weather files: <a href="https://github.com/wagner-austin/API/blob/c3d9ad8e55224928d72f4086c6da1170365c5b01/services/covenant-radar-api/tests/test_generic_worker_entry.py#L310-L329">test_generic_worker_entry.py</a>.</li>
+                <li>Plug-in directory and rule library at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/tree/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/covenant-radar-api/src/covenant_radar_api/domains">domains/</a> and <a href="https://github.com/wagner-austin/API/tree/d89684561d6b4bf14cb91a4ada6b537ef292f686/libs/covenant_domain/src/covenant_domain">libs/covenant_domain</a>.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/adding-a-domain-without-a-fork/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

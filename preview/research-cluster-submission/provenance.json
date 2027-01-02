@@ -1,19 +1,12 @@
 {
   "deliverable": "preview/research-cluster-submission/index.html",
-  "demonstrates": "Built the submission layer eight research projects use on a shared Slurm GPU cluster: non-skippable preflight, a per-project budget enforced before and during a run, five triage conditions that reconcile the ledger against the cluster in both directions, and a ledger that traces any artifact back to the job, image and determinism declaration that produced it.",
+  "demonstrates": "Built a Slurm tool with mandatory preflight checks, two-way ledger reconciliation against active scheduler records, wall-time checks, and per-project GPU budgets, then later retired the wrapper.",
   "claims": [
-    {"figure": "8", "wiki": "me", "wiki_page": "hpc3-cli", "section": "Shape", "note": "Research projects registered in the workspace documents under tools/hpc3/runs, each with its own partition, GPU, caps and charge account; re-read 2026-09-14."},
-    {"figure": "102", "wiki": "me", "wiki_page": "hpc3-cli", "section": "The problem it encodes", "note": "Distinct users holding jobs on HPC3 when the package was measured against it; a single observation recorded in the package README."},
-    {"figure": "261", "wiki": "me", "wiki_page": "hpc3-cli", "section": "The five conditions that look like health", "note": "Pending GPU jobs on the cluster sitting on DependencyNeverSatisfied in one squeue sample. Carried on hpc3-cli, which cites the package wiki page triage-conditions that records the measurement."},
-    {"figure": "621", "wiki": "me", "wiki_page": "hpc3-cli", "section": "The five conditions that look like health", "note": "All pending GPU jobs in that same sample. Same source as 261."},
-    {"figure": "21", "wiki": "me", "wiki_page": "hpc3-cli", "section": "The five conditions that look like health", "note": "Image builds that ran through the documented raw sbatch and left no ledger row before the unclaimed check existed; the check found the twenty-second on its first run. Source: the package wiki page image-ledger-lessons."},
-    {"figure": "720", "wiki": "me", "wiki_page": "hpc3-cli", "section": "The five conditions that look like health", "note": "Minutes the turkic-lstm project declared per member, the day the oversized check was written. Source: triage-conditions on the package wiki."},
-    {"figure": "27", "wiki": "me", "wiki_page": "hpc3-cli", "section": "The five conditions that look like health", "note": "Minutes those members actually took to finish. Same source as 720."},
-    {"figure": "24", "wiki": "me", "wiki_page": "hpc3-cli", "section": "Rules that run", "note": "GPUs in the worked example: a 24-GPU three-day sweep. Source: budget-model on the package wiki."},
-    {"figure": "1,728", "wiki": "me", "wiki_page": "hpc3-cli", "section": "Rules that run", "note": "GPU-hours that sweep consumes, 24 GPUs times 72 hours, inside every cluster limit and the reason a budget exists."},
-    {"figure": "17,432", "wiki": "me", "wiki_page": "hpc3-cli", "section": "Shape", "note": "Lines of Python under tools/hpc3/src at d89684561, counted 2026-09-14."},
-    {"figure": "19,849", "wiki": "me", "wiki_page": "hpc3-cli", "section": "Shape", "note": "Lines of Python under tools/hpc3/tests at the same commit and date."},
-    {"figure": "15", "wiki": "me", "wiki_page": "hpc3-cli", "section": "Shape", "note": "Entries under [tool.poetry.scripts] in tools/hpc3/pyproject.toml, the command count."}
+    {"figure": "261", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/wiki/pages/triage-conditions.md", "note": "Pending GPU jobs sitting on DependencyNeverSatisfied in one cluster squeue snapshot."},
+    {"figure": "621", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/wiki/pages/triage-conditions.md", "note": "Total pending GPU jobs in that same single snapshot."},
+    {"figure": "21", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/wiki/pages/image-ledger-lessons.md", "note": "Image builds that had already run unrecorded via raw sbatch before the reverse check caught the 22nd while running."},
+    {"figure": "720", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/wiki/pages/triage-conditions.md", "note": "Minutes requested by turkic-lstm when the oversized check caught it."},
+    {"figure": "27", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/wiki/pages/triage-conditions.md", "note": "Minutes those turkic-lstm jobs actually took to finish."}
   ],
-  "allowed_non_figures": []
+  "allowed_non_figures": ["22", "d896845"]
 }
