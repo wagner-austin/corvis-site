@@ -383,14 +383,14 @@ test("the homepage preserves its desktop composition across viewport widths", as
     const tool = page.locator(".block > a.panel");
     await expect(tool.locator("h3")).toHaveText(["Council Alerts"]);
     await expect(tool).toHaveAttribute("href", "https://councilalerts.org/");
-    await expect(page.locator("details")).toHaveCount(5);
+    await expect(page.locator("details")).toHaveCount(4);
     await expect(page.locator("details[open]")).toHaveCount(0);
-    await expect(page.locator("details a")).toHaveCount(14);
+    await expect(page.locator("details a")).toHaveCount(12);
     for (const summary of await page.locator("details > summary").all()) {
       await summary.focus();
       await page.keyboard.press("Enter");
     }
-    await expect(page.locator("details[open]")).toHaveCount(5);
+    await expect(page.locator("details[open]")).toHaveCount(4);
 
     const canvasWidth = Math.max(width, 1200);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(canvasWidth);
@@ -452,11 +452,17 @@ test("the homepage is promoted to the site root and articles link home", async (
   await page.goto("/preview/");
   await page.waitForURL(root);
   await expect(page.locator("h1")).toHaveText("Austin Wagner");
-  await expect(page.locator("details a").first()).toHaveAttribute("href", "/preview/measuring-what-a-corpus-installs/");
-  await page.goto("/preview/measuring-what-a-corpus-installs/");
+  await expect(page.locator("details a").first()).toHaveAttribute("href", "/preview/coding-agent-workflow/");
+  await page.goto("/preview/coding-agent-workflow/");
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.locator('a[href="/preview/"]')).toHaveCount(0);
   await expect(page.locator('a[href="/"]')).toHaveCount(3);
+  await page.goto("/preview/a-board-that-refuses/");
+  await page.waitForURL(new URL("/preview/coding-agent-workflow/", root).href);
+  await page.goto("/preview/a-page-inside-a-proxy/");
+  await page.waitForURL(root);
+  await page.goto("/preview/architecture-as-code/");
+  await page.waitForURL(root);
 });
 
 test("published pages contain no em dashes in document text, titles or descriptions", async ({ page }) => {
@@ -477,8 +483,10 @@ test("published pages contain no em dashes in document text, titles or descripti
 });
 
 test("articles stay short and lead with the result", async ({ page }) => {
-  const articles = globSync("preview/*/index.html", { cwd: SITE_ROOT }).sort();
-  expect(articles.length).toBeGreaterThan(0);
+  const articles = globSync("preview/*/index.html", { cwd: SITE_ROOT })
+    .filter((relative) => !readFileSync(new URL(relative, SITE_ROOT), "utf8").includes('http-equiv="refresh"'))
+    .sort();
+  expect(articles).toHaveLength(12);
   for (const relative of articles) {
     const urlPath = `/${relative.slice(0, -"index.html".length)}`;
     await page.goto(urlPath);

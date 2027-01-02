@@ -1,28 +1,20 @@
 {
   "deliverable": "preview/a-model-that-checks-itself/index.html",
-  "demonstrates": "Reverse-engineered an undocumented game's encrypted protocol from captured traffic, built one dispatcher per wire byte that a corpus sweep then pruned, and built truth-keeping machinery that has since refuted three of my own conclusions, including the stated ending of the best session it ever ran.",
+  "demonstrates": "Traced a game-playing bot's false 'no targets' exit after an 84-kill, 149-minute session and 102 reported movement stalls in an empty-tank run to delayed server replies crossing local timeouts.",
   "claims": [
-    {"figure": "32", "wiki": "me", "wiki_page": "tankpitbot", "section": "Knowledge — the decoded protocol", "note": "Message types decoded, each pinned to a minimum-length signature. Re-counted 2026-09-14 from MSG_MIN_LENGTHS and unchanged since 2026-08-12; the keys are ord() character literals, so a hex-anchored grep returns zero."},
-    {"figure": "150", "wiki": "me", "wiki_page": "tankpitbot", "section": "Knowledge — the decoded protocol", "note": "Sessions in the 2026-06-20 corpus sweep that justified deleting six length-based container decoders; recorded on the project wiki's decode-coverage page."},
-    {"figure": "48,304", "wiki": "me", "wiki_page": "tankpitbot", "section": "Knowledge — the decoded protocol", "note": "Container bodies in that sweep, none of which fired any of the six decoders."},
-
-    {"figure": "84", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Kills in the marathon session, artifact bot-20260825-212920. One session, recorded with its id, not an average."},
-    {"figure": "0", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Deaths in that session."},
-    {"figure": "149", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Minutes, unbroken: no disconnect, no death, no idle."},
-    {"figure": "27", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Enemies always present, which is why the operator knew the stated ending was impossible. The figure that refuted the conclusion, not one that supported it."},
-    {"figure": "12", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Milliseconds in which a map open falsely completed by consuming an orphan flag from an earlier stalled open."},
-    {"figure": "5.7", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Seconds after dispatch that the session's final frame arrived, disproving my own claim that the connection had died."},
-    {"figure": "3.7", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Seconds after the bot had already quit that the same frame arrived. Latency degraded, the wire did not."},
-    {"figure": "102", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Over-budget latency observations in the larger paralysis run, matching its stall count exactly; the smaller run matched 11 against 12 and the article says so by claiming the exact match for the larger run only."},
-    {"figure": "7", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Of ten runs that the second probe of a shipped optimisation dropped, after the first probed ten of ten clean."},
-    {"figure": "10", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "The probe size in both rounds; the first was 10/10 clean, which alone would have shipped the change."},
-    {"figure": "7,007", "wiki": "me", "wiki_page": "tankpitbot", "section": "What it actually does, and the four days that are worth the interview", "note": "Tests collected by pytest --co on 2026-09-14 at d2bb1e4dc, the count the gate runs. Replaces a 6,879 def-test count whose command was not recorded and could not be reproduced."},
-
-    {"figure": "6", "wiki": "me", "wiki_page": "tankpitbot", "section": "Test discipline", "note": "Hubs in the project's own wiki, unchanged since 2026-08-08; the same string is also the six mutation survivors named in that section, and both readings resolve there."},
-    {"figure": "83", "wiki": "me", "wiki_page": "tankpitbot", "section": "Test discipline", "note": "Pages in that wiki, re-counted 2026-09-14 and unchanged since 2026-09-12."},
-    {"figure": "37", "wiki": "me", "wiki_page": "tankpitbot", "section": "Test discipline", "note": "Invariant guards the interrupted mutation sweep got through before naming its six survivors."},
-    {"figure": "483", "wiki": "me", "wiki_page": "tankpitbot", "section": "Test discipline", "note": "Invariant guards in the project at the time of that sweep."},
-    {"figure": "100", "wiki": "me", "wiki_page": "tankpitbot", "section": "Test discipline", "note": "The coverage floor in pyproject.toml, fail_under = 100, quoted in the Sources list."}
+    {"figure": "84", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4736-L4738", "note": "Kills recorded with zero deaths in session bot-20260825-212920."},
+    {"figure": "149", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4738", "note": "Duration in minutes of session bot-20260825-212920."},
+    {"figure": "27", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4747", "note": "Active enemies present in the final acquisition_candidates record, all rejected as stale_map_data."},
+    {"figure": "12", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4747", "note": "Milliseconds in which the final map open completed by consuming a leftover flag."},
+    {"figure": "11", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4740", "note": "Earlier stalled map opens during the marathon session."},
+    {"figure": "5.7", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4751", "note": "Seconds after dispatch that the final server map reply arrived."},
+    {"figure": "3.7", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4751", "note": "Seconds after the bot had already exited that the final reply arrived."},
+    {"figure": "34", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4720", "note": "Duration in minutes of the earlier empty-tank run (bot-20260821-013519)."},
+    {"figure": "102", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4722", "note": "Replies over 10 seconds in the 34-minute run, matching the 102 reported movement stalls in that run."},
+    {"figure": "3.8", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4722", "note": "Median empty-tank move echo latency in seconds across both empty-tank runs (n=578)."},
+    {"figure": "15.75", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4722", "note": "Maximum empty-tank move echo latency in seconds across both empty-tank runs."},
+    {"figure": "10", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4722", "note": "Original fixed move-stall timeout in seconds."},
+    {"figure": "20", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4722", "note": "Raised move-stall timeout in seconds applied only when believed fuel is zero."}
   ],
-  "allowed_non_figures": []
+  "allowed_non_figures": ["25", "26", "2026", "4720", "4753", "d896845"]
 }

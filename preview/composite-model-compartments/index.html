@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
-<title>How many compartments fit in one model &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composing one model out of several &middot; Austin Wagner</title>
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -15,7 +15,7 @@
         <img class="hero-bird" src="/assets/hero.webp" alt="" aria-hidden="true">
     </a>
     <div class="hero-text">
-        <h1>How many compartments fit in one model</h1>
+        <h1>Composing one model out of several</h1>
         <p class="role"><a href="/">Austin Wagner</a></p>
     </div>
 </div>
@@ -24,83 +24,62 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I tested whether separately trained parts of a language model could
-               work together without losing what each had learned. Combining them initially erased
-               the gains from training. Training the shared base to work with different companions
-               improved retention when the parts were combined.</p>
+            <p class="result">I trained four add-ons for GPT-2 small on different collections of
+               text. When I used all four together, the model predicted new text from the first
+               collection worse than it did with no add-ons. I changed how I trained them. Together
+               they then kept 55.5% of the improvement I'd measured with the first add-on alone.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>Training the shared base with varied companions improved retention after composition.</dd>
                 <dt>Built with</dt>
-                <dd>Python, PyTorch, pretrained GPT-2 at three depths, an RTX 3090 Ti offline
-                    and V100s on the cluster.</dd>
+                <dd>Python, PyTorch, GPT-2 (12, 24, and 48 layers), Pythia-6.9B, RTX 3090 Ti, cluster V100s.</dd>
+                <dt>Status</dt>
+                <dd>Experiment code and records archived with the monorepo.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">The controls caught the result before a reader did</h2>
+        <h2 class="section">How I measured retention and caught overlap</h2>
         <div class="panel prose">
-            <p>This is the part I would want to be asked about. The first roster read
-               <strong>+27%</strong> retention at eight compartments: a good number, in the
-               direction the design wanted, and wrong.</p>
-            <p>It was leakage. Compartments trained on two technical corpora were predicting a
-               third corpus they had never seen, because all three share vocabulary
-               (<strong>+0.18</strong> and <strong>+0.41</strong> cross-gain). The sweep scores
-               every foreign compartment alone against the primary's held-out text precisely to
-               catch that, so the artifact surfaced as a measurement rather than as a
-               conclusion. The clean rerun put eight compartments at <strong>&minus;7.0%</strong>.</p>
-<pre><code>CROSS-GAIN ARMS GUARD THE PREMISE. Every retention here is only meaningful
-if the other corpora are genuinely unrelated to the primary -- the two-halves
-artifact (...) is the standing warning. Each
-other-corpus cartridge is therefore scored alone on the primary held-out
-items, and a positive cross gain marks the retention it participated in as
-inflated. The check rides in the record, not in a caveat somebody remembers.</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/cli/cartridge_composition_sweep.py">services/Model-Trainer/src/model_trainer/cli/cartridge_composition_sweep.py</a>, module docstring, one parenthetical elided.</p>
+            <p>Each add-on is a trained prefix of <strong>64</strong> key-value slots for one
+               collection of text. Its solo gain is how much it lowers held-out prediction loss
+               compared with the plain base model. <strong>Retention</strong> is the share of that
+               solo gain that remains while other add-ons are attached alongside it (0% means no
+               gain over the plain model; negative means worse than the plain model).</p>
+            <p>My first eight-add-on test read <strong>+27%</strong> retention and was inflated by
+               overlap. Two foreign add-ons trained on related technical text helped predict the
+               first collection on their own (<strong>+0.18</strong> and <strong>+0.41</strong>
+               cross-gain). Because the sweep scores every foreign add-on alone on the primary
+               held-out set, that overlap showed up in the record. Rerunning with unrelated
+               collections put naive eight-add-on retention at <strong>&minus;7.0%</strong>.</p>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">Moving the limit rather than reporting it</h2>
+        <h2 class="section">What improved retention</h2>
         <div class="panel prose">
-            <p>A ceiling is only a finding if you try to break it. The published literature names
-               the escape route (concatenation works when it is trained for, not when it is
-               assumed), so the next run trained the base to expect company instead of training
-               each compartment alone. Retention of the primary compartment's held-out gain,
-               four and eight compartments wired at once:</p>
+            <p>During training, I sometimes included other add-ons whose settings stayed fixed.
+               On GPT-2 small, that changed combined retention:</p>
             <div class="tablewrap">
             <table>
-                <thead><tr><th>Recipe</th><th>Model</th><th>Four</th><th>Eight</th></tr></thead>
+                <thead><tr><th>Training setup (GPT-2 small)</th><th>4 add-ons</th><th>8 add-ons</th></tr></thead>
                 <tbody>
-                    <tr><td>Naive, each compartment trained alone</td><td>GPT-2 small</td><td class="num">&minus;45.4%</td><td class="num">&minus;7.0%</td></tr>
-                    <tr><td>One trained companion present at p=0.5</td><td>GPT-2 small</td><td class="num">+44.6%</td><td class="num">+26.5%</td></tr>
-                    <tr><td>Three companions on three held-out corpora</td><td>GPT-2 small</td><td class="num">+55.5%</td><td class="num">+28.0%</td></tr>
-                    <tr><td>Same pool, language-model objective</td><td>GPT-2 XL, 48 layers</td><td class="num">+54.8%</td><td class="num">+54.8%</td></tr>
+                    <tr><td>Trained alone (baseline)</td><td class="num">&minus;45.4%</td><td class="num">&minus;7.0%</td></tr>
+                    <tr><td>One trained companion (p=0.5)</td><td class="num">+44.6%</td><td class="num">+26.5%</td></tr>
+                    <tr><td>Three held-out companions</td><td class="num">+55.5%</td><td class="num">+28.0%</td></tr>
                 </tbody>
             </table>
             </div>
-            <p>The naive numbers stand as the baseline every recipe is judged against. At eight
-               compartments on the small model the composed arm equals its untrained control,
-               so what remains is slot dilution rather than content interference; at 48 layers
-               eight equals four to a tenth of a point, so the penalty is a mid-depth valley,
-               not a law.</p>
+            <p>On GPT-2 small, I kept <strong>55.5%</strong> of the gain with four add-ons and
+               <strong>28.0%</strong> with eight. In a separate experiment, I also adapted GPT-2 XL
+               itself. That setup kept <strong>54.8%</strong> with either four or eight add-ons.</p>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">What this does not settle</h2>
+        <h2 class="section">Where the method stopped working</h2>
         <div class="panel prose">
-            <p>The recipe does not survive the jump to a 7B architecture as-is, and the reason
-               is the measurement's precondition rather than composition: a single compartment's
-               gain there is a mean of <strong>+0.16</strong> across nine seeds with one seed
-               negative, against <strong>+0.78</strong> to <strong>+0.86</strong> on every
-               GPT-2 rung, so a retention ratio at 7B divides by a number that barely exists.
-               The plain 7B base already predicts each corpus at the level the smaller bases
-               reach only with a compartment.</p>
-            <p>Every compartment measured here is a <em>corpus</em>. Whether the same curve holds
-               when the compartments are dispositions (personas rather than bodies of knowledge)
-               is open, and the published work suggests it is harder. That is the next
-               experiment, deliberately unstarted rather than quietly skipped.</p>
+            <p>On Pythia-6.9B, a single add-on helped much less than it had on GPT-2 XL. With four
+               attached, the model did worse than it did on its own.</p>
         </div>
     </div>
 
@@ -110,30 +89,19 @@ inflated. The check rides in the record, not in a caveat somebody remembers.</co
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of
-               <code>model-trainer-composition-ceiling</code> or
-               <code>model-trainer-companioned-training-recipe</code> and checked mechanically
-               before this page can deploy. Both are pinned to the git blob hashes of the source
-               files that produced the numbers, so a change to the measurement code invalidates
-               the citation rather than silently outdating it, and both are public.</p>
-            <p><strong>Known limits.</strong> These are retention ratios on held-out text, not a
-               serving benchmark, and nothing here times a request. Until 2026-09-14 this page
-               said "one model family at one scale, on a single card"; the programme had by then
-               measured three depths of GPT-2 and a 7B architecture on cluster V100s, and the
-               page now says so. The wider programme has had published claims withdrawn for
-               sitting below what its question set could resolve; the figures here are ratios
-               with margins in the tens of points, and the withdrawal is recorded in the wiki.</p>
+            <p>Measurements ran in September 2026 in the archived <code>API</code> repository
+               (<code>aeb9ff46c</code> and <code>d896845</code>). Retention measures held-out loss
+               reduction on text collections.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The naive ceiling: <a href="https://github.com/wagner-austin/API/blob/aeb9ff46c/wiki/pages/model-trainer-composition-ceiling.md">wiki/pages/model-trainer-composition-ceiling.md</a>; the recipes, the diverse pool, the scale ladder and the 7B result: <a href="https://github.com/wagner-austin/API/blob/aeb9ff46c/wiki/pages/model-trainer-companioned-training-recipe.md">model-trainer-companioned-training-recipe.md</a>.</li>
-                <li>The sweep whose docstring is quoted above and the companion sweep: <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/cli/cartridge_composition_sweep.py">cartridge_composition_sweep.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/cli/cartridge_companion_sweep.py">cartridge_companion_sweep.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561/services/Model-Trainer/src/model_trainer/cli/cartridge_diverse_companion_sweep.py">cartridge_diverse_companion_sweep.py</a>.</li>
-                <li>Every run summary, in order, under the <code>mi</code> project: <a href="https://github.com/wagner-austin/API/blob/aeb9ff46c/docs/RESEARCH.md">docs/RESEARCH.md</a>.</li>
-                <li>The literature survey of what composition permits is a private wiki page, <code>many-personas-in-one-model-feasibility</code>.</li>
-                <li>This article's manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/composite-model-compartments/provenance.json">provenance.json</a>.</li>
+                <li>Experiment write-ups at <code>aeb9ff46c</code>: <a href="https://github.com/wagner-austin/API/blob/aeb9ff46cec5f9b9a78bb485ef7fcfa9b5112c30/wiki/pages/model-trainer-composition-ceiling.md">model-trainer-composition-ceiling.md</a> and <a href="https://github.com/wagner-austin/API/blob/aeb9ff46cec5f9b9a78bb485ef7fcfa9b5112c30/wiki/pages/model-trainer-companioned-training-recipe.md#L244-L337">model-trainer-companioned-training-recipe.md</a>.</li>
+                <li>Retention metric and sweep code at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/core/contracts/replicated_measurement.py#L351-L383">replicated_measurement.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/cli/cartridge_composition_sweep.py#L24-L30">cartridge_composition_sweep.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/cli/cartridge_companion_sweep.py">cartridge_companion_sweep.py</a>, and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/services/Model-Trainer/src/model_trainer/cli/cartridge_diverse_companion_sweep.py">cartridge_diverse_companion_sweep.py</a>.</li>
+                <li>Run index at <code>aeb9ff46c</code>: <a href="https://github.com/wagner-austin/API/blob/aeb9ff46cec5f9b9a78bb485ef7fcfa9b5112c30/docs/RESEARCH.md">docs/RESEARCH.md</a>.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/composite-model-compartments/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

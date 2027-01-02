@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inferring an engine from inside &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -24,72 +24,49 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I built a harness that read game state and issued orders inside a
-               running game engine. Repeating runs with the same seed in the same environment
-               produced identical results, which let me compare strategy changes without mistaking a
-               different run for an improvement.</p>
+            <p class="result">On the hardest difficulty, I played each of 12 matches twice with
+               the same strategy and random seed. Survival time differed in every pair, even in the
+               four pairs I ran on the same machine. In seven pairs the game recorded two different
+               kinds of loss, 'wiped' and 'defeated'.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>Repeated runs matched with the same seed and environment.</dd>
                 <dt>Built with</dt>
-                <dd>Java agent and bytecode patching, Python planning and evaluation,
-                    Postgres-backed match queue.</dd>
+                <dd>Java agent and bytecode patching, Python planning and evaluation, PostgreSQL match queue.</dd>
+                <dt>Status</dt>
+                <dd>Archived with the rest of the monorepo.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">Inside the runtime, not looking at the screen</h2>
+        <h2 class="section">Working inside the game runtime</h2>
         <div class="panel prose">
-            <p>A Java agent injected into the game's own JVM dispatches orders and serializes
-               simulation state out; a Python package does the planning. The game boots fully
-               headless, so there is no virtual framebuffer, no screen scraping and no
-               synthetic input anywhere in the loop.</p>
-            <p>That is the distinction against most work described as game AI: nothing here
-               reads pixels or fakes clicks, so nothing here is measuring a vision pipeline by
-               accident.</p>
+            <p>Instead of reading pixels or simulating mouse clicks, I injected a Java agent into
+               the game's headless JVM to serialize state and issue orders while Python ran
+               strategy sweeps.</p>
+            <p>Because the game JAR is obfuscated and class names can change between releases, I
+               pinned engine notes to the game version and added <code>make agent-selftest</code>,
+               which patches the real JAR and runs the JVM bytecode verifier at build time.</p>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">The obfuscation problem, gated rather than noted</h2>
+        <h2 class="section">Where replay determinism held and where it broke</h2>
         <div class="panel prose">
-            <p>The jar is obfuscated and class names change silently between releases, so
-               every claim about engine internals carries the game version it was established
-               against. An unpinned claim rots without announcing it.</p>
-            <p>The build patches the real jar and lets the JVM's own bytecode verifier check
-               the result, so a moved obfuscated class fails at the build gate rather than
-               inside a live engine. The verifier is someone else's, which is the point: it
-               has no reason to agree with me.</p>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">The control that makes the rest mean anything</h2>
-        <div class="panel prose">
-            <p>Seeded generators, lockstep world handoff and a pinned frame delta make a solo
-               run bit-identical per seed, with a world digest in the trace that proves it.
-               The digest is computed each sample from every visible entity's identity and
-               position, so two traces that agree on it agreed about the whole board, and the
-               frame where they stop agreeing names the leak.</p>
-<pre><code>WHY THE WORLD COLUMN AND NOT THE SCORECARD. A scorecard is an endpoint, and
-two runs can reach the same verdict by different routes -- the determinism
-campaign's forked pairs frequently ended alike. The trace's world digest is
-computed per sample from every visible entity's identity and position, so two
-traces agreeing on it agreed about the whole board at every step.</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/d89684561/clients/RustedWarfareBot/src/rw_bot/harness/replication.py">clients/RustedWarfareBot/src/rw_bot/harness/replication.py</a>, module docstring.</p>
-            <p>The certified property is exact and narrower than it sounds: same seed, same
-               environment, same match, held across a <strong>24</strong>-member panel in
-               Docker and on the cluster alike. The same members compared <em>across</em>
-               the two environments diverge from frame <strong>300</strong>, so
-               cross-environment identity is an open question, and the pinned delta is a new
-               regime whose numbers are not comparable to earlier batches.</p>
-            <p>Experiments are controlled by construction too: the file declaring behaviour
-               flags has no optional fields, so an experimental arm differs from its control
-               by exactly what the experiment says it does. Sweeps freeze a code snapshot per
-               batch, which keeps the working tree editable while a run is in flight.
-               Keeping the refutations is deliberate: a directory holding only the
-               configurations that worked is not an experimental record.</p>
+            <p>To make strategy comparisons repeatable, I seeded the random generators, pinned the
+               frame step (<code>PINNED_DELTA_MS = 3</code>), and logged a per-sample world digest
+               hashing every visible unit's ID and position so any split named the first sample
+               where the runs differed.</p>
+            <p>On August 31, 2026, all <strong>12</strong> pairs of a <strong>24</strong>-match
+               panel matched bit for bit over <strong>250</strong> samples per pair both locally in
+               Docker and on the cluster. Comparing the same seeds across Docker and the cluster
+               showed credits differed from frame <strong>300</strong>, so exact replay held only
+               within one environment.</p>
+            <p>On September 6, 2026, the <strong>12</strong>-seed check on difficulty 3
+               (Impossible) broke same-environment repeatability too: survival time differed in all
+               12 pairs, <strong>7</strong> pairs recorded two different loss labels, and the
+               <strong>4</strong> same-machine pairs diverged between frames <strong>300</strong>
+               and <strong>1,800</strong>. Random-number draw logs showed extra calls on one of the
+               three seeded streams at the first divergent frame.</p>
         </div>
     </div>
 
@@ -99,32 +76,19 @@ traces agreeing on it agreed about the whole board at every step.</code></pre>
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of the wiki page
-               <code>rustedwarfarebot</code> and checked mechanically before this page can
-               deploy. The project keeps a second, deeper wiki of its own for engine
-               internals and mechanics, versioned against the jar it was read from, and it
-               is public.</p>
-            <p><strong>Known limits.</strong> The counts move fast and are dated rather than
-               fixed. Until 2026-09-14 this page said <strong>729</strong> doctrine files; that
-               was a working-tree count that summed the authored files with the search
-               drivers' per-round candidates, which the repository ignores because a
-               committed round would read as a hand-designed arm. The standing target, a
-               measured win rate against the built-in AI at its hardest setting, is a goal
-               on that page, not a result claimed here. The project was paused green in
-               August and is active again; the source page said "paused" for three weeks
-               after it was not.</p>
+            <p>The August 31 panel check and September 6 Impossible-difficulty test
+               (<code>detpair24</code>) come from <code>policy-determinism.md</code> in the
+               archived <code>API</code> repository at <code>d896845</code>.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The project: <a href="https://github.com/wagner-austin/API/tree/d89684561/clients/RustedWarfareBot">API/clients/RustedWarfareBot</a> at <code>d896845</code>; the agent under <a href="https://github.com/wagner-austin/API/tree/d89684561/clients/RustedWarfareBot/agent">agent/</a>, the authored doctrines under <a href="https://github.com/wagner-austin/API/tree/d89684561/clients/RustedWarfareBot/doctrines">doctrines/</a>, the sweeps under <a href="https://github.com/wagner-austin/API/tree/d89684561/clients/RustedWarfareBot/sweeps">sweeps/</a>.</li>
-                <li>Why the generated candidates are not committed: <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/RustedWarfareBot/.gitignore">.gitignore</a>, the two comments above <code>doctrines/search/</code> and <code>doctrines/evolve/</code>.</li>
-                <li>The determinism certification and its scope: <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/RustedWarfareBot/wiki/pages/policy-determinism.md">wiki/pages/policy-determinism.md</a>; the pinned delta is <code>PINNED_DELTA_MS</code> in <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/RustedWarfareBot/src/rw_bot/harness/campaign_match.py">harness/campaign_match.py</a>.</li>
-                <li>The verifier-as-oracle gate: the <code>agent-selftest</code> target in the project <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/RustedWarfareBot/Makefile">Makefile</a>.</li>
-                <li>The project wiki: <a href="https://github.com/wagner-austin/API/tree/d89684561/clients/RustedWarfareBot/wiki">wiki/</a>, every engine page carrying a <code>game_version</code>.</li>
-                <li>This article's manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/inferring-an-engine-from-inside/provenance.json">provenance.json</a>.</li>
+                <li>Project tree at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/tree/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot">API/clients/RustedWarfareBot</a>.</li>
+                <li>Determinism scope and Impossible-difficulty failure: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/wiki/pages/policy-determinism.md#L165-L215">policy-determinism.md</a> (lines 165 to 215).</li>
+                <li>Pinned frame step, world digest, and bytecode verifier gate: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/src/rw_bot/harness/campaign_match.py#L96-L100">campaign_match.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/src/rw_bot/harness/replication.py">replication.py</a>, and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/Makefile#L190-L195">Makefile</a>.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/inferring-an-engine-from-inside/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

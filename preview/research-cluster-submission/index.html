@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
-<title>Submitting to a shared GPU cluster, safely &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submitting jobs to a shared GPU cluster &middot; Austin Wagner</title>
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -15,7 +15,7 @@
         <img class="hero-bird" src="/assets/hero.webp" alt="" aria-hidden="true">
     </a>
     <div class="hero-text">
-        <h1>Submitting to a shared GPU cluster, safely</h1>
+        <h1>Submitting jobs to a shared GPU cluster</h1>
         <p class="role"><a href="/">Austin Wagner</a></p>
     </div>
 </div>
@@ -24,75 +24,40 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I added checks to a Slurm submission tool for errors that otherwise
-               surfaced after a job reached the cluster, including missing inputs and unsuitable
-               resource requests. I also linked outputs to their jobs so I could trace a result back
-               to the run that produced it.</p>
+            <p class="result">In one snapshot of a shared cluster, I found 261 of 621 pending GPU
+               jobs waiting on dependencies that could never be met. I built a tool to check my own
+               jobs against the scheduler's records.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>Preflight checks caught the specified submission errors, and output records identified the producing jobs.</dd>
                 <dt>Built with</dt>
-                <dd>Python, Slurm, containerised environments pinned by digest.</dd>
+                <dd>Python, Slurm, digest-pinned container images.</dd>
+                <dt>Status</dt>
+                <dd>Retired and archived with the monorepo.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">Five conditions that look like health</h2>
+        <h2 class="section">What I checked before and during runs</h2>
         <div class="panel prose">
-            <p>Each of these is invisible to the check anyone would actually run, which is why
-               a job can burn a week without anything reporting a problem. Three existed at
-               first; the fourth and fifth were built the same day, and the fourth found
-               something on its first run.</p>
-            <div class="tablewrap">
-            <table>
-                <thead><tr><th>Condition</th><th>What it looks like</th><th>Why the obvious check misses it</th></tr></thead>
-                <tbody>
-                    <tr><td>blocked</td><td>Pending, for a reason that will never resolve</td><td><strong>261 of 621</strong> pending GPU jobs sat on <code>DependencyNeverSatisfied</code>, which in <code>squeue</code>'s state column is indistinguishable from healthily waiting on resources</td></tr>
-                    <tr><td>unaccounted</td><td>Submitted here, unknown to the cluster</td><td>No cluster-side query can find these: the evidence is the <em>absence</em> of a cluster-side record, which is the whole reason a local ledger exists</td></tr>
-                    <tr><td>unclaimed</td><td>Running under the account, unknown to the ledger</td><td>The mirror of unaccounted, and the direction that went unbuilt: <strong>21</strong> image builds had run unrecorded through a documented raw <code>sbatch</code>, and the check found the twenty-second on its first run</td></tr>
-                    <tr><td>silent</td><td><code>RUNNING</code>, holding GPUs, log no longer growing</td><td>Log age is measured against the cluster's own clock, because a few minutes of skew would either invent staleness or hide it</td></tr>
-                    <tr><td>oversized</td><td>Asks for far more wall clock than its work has ever taken</td><td>Slurm backfills a job into a hole its own size, so it waits for one it never needed. Caught a project declaring <strong>720</strong> minutes for members that finished in <strong>27</strong></td></tr>
-                </tbody>
-            </table>
-            </div>
-<pre><code>CLOCK_PROBE = r'echo "now $(date +%s)"'
-"""Reads the cluster's own clock. Every batch carries one -- see below."""</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/d89684561/tools/hpc3/src/hpc3/core/logs.py">tools/hpc3/src/hpc3/core/logs.py</a>, the clock probe the silent check reads instead of this machine's time.</p>
+            <p>On a shared university cluster, jobs can sit in the queue for days or waste GPU
+               hours without raising an error. To catch broken submissions early, I:</p>
+            <ul>
+                <li>Ran <code>sbatch --test-only</code> on the exact rendered script with no flag to skip it, then submitted that same file so preflight and submission could not drift.</li>
+                <li>Checked my local job ledger against Slurm in both directions. After <strong>21</strong> image builds went unrecorded, my first check caught the 22nd while it was running.</li>
+                <li>Compared running jobs' log ages against the cluster's own clock so clock skew did not hide stalled jobs or invent false alarms.</li>
+                <li>Flagged wall-time requests that far exceeded past completed runs on the same partition, catching a project requesting <strong>720</strong> minutes for jobs that finished in <strong>27</strong>.</li>
+                <li>Enforced per-project GPU-hour budgets before submission and while running, because free partitions did not bill and cluster limits only capped what ran at once.</li>
+            </ul>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">Rules that run</h2>
+        <h2 class="section">Looking up jobs and retiring the wrapper</h2>
         <div class="panel prose">
-            <p><strong>Preflight is non-skippable.</strong> Submission probes the environment,
-               uploads the real rendered script, and asks the scheduler to test it by path.
-               There is no flag to skip it and no code path that reaches the cluster without
-               it, and the same rendered file is then submitted, so preflight and submission
-               cannot drift.</p>
-            <p><strong>A budget, because nothing else says stop.</strong> The cluster's
-               quality-of-service limits bound what runs at once; nothing bounds the total,
-               and the free partitions do not bill. A 24-GPU three-day sweep is
-               <strong>1,728 GPU-hours</strong>, inside every limit the cluster enforces, and
-               not a reasonable share of a shared machine. So the tool enforces one, before
-               submission and again while running.</p>
-            <div class="callout">
-                <p>Both rules exist because the cluster will happily let you do the wrong thing.
-                   Neither is a warning the user can dismiss.</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">Which job produced this file</h2>
-        <div class="panel prose">
-            <p>Four claims are enforced rather than asserted: the environment is the pinned one,
-               the staged bytes are the published ones, the run's numerical determinism is
-               declared and recorded, and a result traces back to the run that made it. The
-               ledger is an index from job to image to artifact, so a hash off a results file
-               answers <em>which job trained this?</em></p>
-            <p>That last one is what makes a negative result trustworthy. A null that cannot be
-               traced to a specific image and a specific job is not a finding, it is a file.</p>
+            <p>I could look up a job by its ID to see which container image it used and where I'd
+               told it to write its results.</p>
+            <p>I later retired this custom wrapper along with the archived repository rather than
+               maintaining a separate submission layer.</p>
         </div>
     </div>
 
@@ -102,28 +67,19 @@
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of a wiki page and checked
-               mechanically before this page can deploy: the counts to <code>hpc3-cli</code>,
-               the cluster measurements to the package's own wiki, which is public and linked
-               below.</p>
-            <p><strong>Known limits.</strong> The 102-user and 261-of-621 figures are single
-               observations of a shared cluster at one moment, not averages; they say the
-               condition is common enough to design for, not how common it is. The line
-               counts were re-measured on 2026-09-14 and decay: each moved by several hundred
-               lines in the three days before that. This page said "three conditions" until
-               2026-09-14; the fourth and fifth had existed for seventeen days.</p>
+            <p>The 261-of-621 pending-job figure is a single cluster snapshot, not an average.
+               Code and notes live in the archived <code>API</code> repository at
+               <code>d896845</code>.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The package: <a href="https://github.com/wagner-austin/API/tree/d89684561/tools/hpc3">API/tools/hpc3</a> at <code>d896845</code>; the 102-user measurement is in its <a href="https://github.com/wagner-austin/API/blob/d89684561/tools/hpc3/README.md">README</a>, the 15 commands under <code>[tool.poetry.scripts]</code> in its <a href="https://github.com/wagner-austin/API/blob/d89684561/tools/hpc3/pyproject.toml">pyproject.toml</a>.</li>
-                <li>The five conditions and their measurements: <a href="https://github.com/wagner-austin/API/blob/d89684561/tools/hpc3/wiki/pages/triage-conditions.md">wiki/pages/triage-conditions.md</a>; the code is <a href="https://github.com/wagner-austin/API/blob/d89684561/tools/hpc3/src/hpc3/core/triage.py">core/triage.py</a>.</li>
-                <li>The 21 unrecorded builds: <a href="https://github.com/wagner-austin/API/blob/d89684561/tools/hpc3/wiki/pages/image-ledger-lessons.md">wiki/pages/image-ledger-lessons.md</a>.</li>
-                <li>The budget and the 1,728 GPU-hour example: <a href="https://github.com/wagner-austin/API/blob/d89684561/tools/hpc3/wiki/pages/budget-model.md">wiki/pages/budget-model.md</a>.</li>
-                <li>Preflight: <a href="https://github.com/wagner-austin/API/blob/d89684561/tools/hpc3/src/hpc3/contracts/preflight.py">contracts/preflight.py</a>.</li>
-                <li>This article's manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/research-cluster-submission/provenance.json">provenance.json</a>.</li>
+                <li>Package and command list at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/tree/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3">API/tools/hpc3</a> and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/pyproject.toml#L29-L44">pyproject.toml</a>.</li>
+                <li>Checks and measurements at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/wiki/pages/triage-conditions.md">triage-conditions.md</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/wiki/pages/image-ledger-lessons.md">image-ledger-lessons.md</a>, and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/wiki/pages/budget-model.md">budget-model.md</a>.</li>
+                <li>Preflight, triage, and ledger code at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/src/hpc3/contracts/preflight.py">preflight.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/src/hpc3/core/triage.py">triage.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/src/hpc3/core/logs.py">logs.py</a>, <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/src/hpc3/contracts/ledger.py#L61-L115">ledger.py</a>, and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/src/hpc3/contracts/experiment.py#L145-L158">experiment.py</a>.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/research-cluster-submission/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

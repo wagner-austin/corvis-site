@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A model that checks itself &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -24,86 +24,47 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">My game-playing bot recorded 84 kills without a death in a 149-minute
-               session. I first wrote that it had run out of opponents. Reading the session log
-               showed that delayed responses and stale map data had made the bot's own account of
-               events unreliable.</p>
+            <p class="result">My game-playing bot logged 84 kills and zero deaths in a 149-minute
+               session, then quit claiming no targets were left. Reading the session log showed 27
+               enemies were still active; a slow server reply had arrived 5.7 seconds after the
+               request and 3.7 seconds after the bot had already exited.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>Session records exposed stale map observations and replies arriving after the bot had quit.</dd>
                 <dt>Built with</dt>
-                <dd>Python, Playwright and the Chrome DevTools Protocol, a hierarchical
-                    state machine, a simulated server.</dd>
+                <dd>Python, Playwright, Chrome DevTools Protocol, simulated game server.</dd>
+                <dt>Status</dt>
+                <dd>Archived with the rest of the monorepo.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">One decoder per wire byte</h2>
+        <h2 class="section">How a late reply fooled the exit check</h2>
         <div class="panel prose">
-            <p>Traffic is captured through the browser's own socket, because synthetic
-               events do not work: commands have to travel the real connection. The codec is
-               XOR with a static key and a per-session magic key, and I reversed both
-               directions, encode and decode.</p>
-            <p>The container envelope has one dispatcher: subtype-first for everything it
-               tunnels, structural for the few shapes that carry no unique subtype byte. The
-               detail worth an interview is what a corpus did to it. Six length-based
-               fallbacks were deleted after a sweep of <strong>150</strong> sessions and
-               <strong>48,304</strong> container bodies showed zero production fires for any
-               of them. Decoders are removed on evidence, not kept in case.</p>
-<pre><code>def decode_0x2e_message(data: bytes) -&gt; BinaryMessage:
-    """Decode a 0x2E container body - single source of truth.
-
-    Subtype-first dispatch covers every protocol-tunneled type (handed
-    to the protocol decoder for that subtype). Container-only subtypes
-    with length-based variants (...) and container types without a unique
-    subtype byte (...) are handled by `decode_container_message`, called
-    as a fallback.</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/d89684561/clients/TankpitBot/src/tankpit_bot/protocol/decoders/tank.py">clients/TankpitBot/src/tankpit_bot/protocol/decoders/tank.py</a>, the dispatcher's docstring, two parenthetical lists elided.</p>
+            <p>I first wrote that the bot had emptied the room. Because enemies respawn and
+               <strong>27</strong> stay active, I went back to the session log. Every enemy had
+               been rejected as stale map data, including one ten tiles away.</p>
+            <p>The bot's final map request appeared to finish in <strong>12</strong> milliseconds
+               because it consumed a leftover completion flag from one of <strong>11</strong>
+               earlier stalled map opens. The exit check measured map freshness from when the bot
+               asked, not from when map data arrived.</p>
+            <p>I then assumed the connection was dying. Reading the full wire log refuted that
+               too: the server's map reply arrived <strong>5.7</strong> seconds after dispatch
+               (<strong>3.7</strong> seconds after the bot quit). Latency had climbed late in the
+               session, while the connection stayed alive. To fix this, I cleared any leftover map
+               flag when sending a new request and stamped freshness only when map data was
+               actually ingested.</p>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">Three conclusions the instrument refuted</h2>
+        <h2 class="section">The same latency pattern in movement stalls</h2>
         <div class="panel prose">
-            <p>The marathon session was real. Its <em>ending</em> was not: I had written that
-               the bot ran out of opponents, and the operator said that was impossible
-               because enemies respawn and there are always <strong>27</strong>. He was
-               right. The record showed every enemy rejected as stale map data, including one
-               ten tiles away, because a map open had completed in <strong>12</strong>
-               milliseconds by consuming an orphan flag from an earlier stalled open.</p>
-            <p>Then my explanation of <em>that</em> was refuted the same night. I had written
-               that the connection was dying. It was not. The last frame the session ever
-               received was the answer to its final question, arriving <strong>5.7</strong>
-               seconds after dispatch and <strong>3.7</strong> seconds after the bot had
-               already quit. What degraded was latency, not the wire.</p>
-            <p>The same disease then turned up a third time, in a different subsystem: every
-               reported movement stall was fuel-starved latency crossing a fixed local
-               deadline. In the larger run the over-budget tail count matched the stall count
-               exactly, <strong>102</strong> to <strong>102</strong>. The stalls were never
-               stalls.</p>
-            <p>One mechanism, three disguises: a slow answer crossing a fixed deadline,
-               minting evidence that something downstream then believes.</p>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">Measurements that fail the build</h2>
-        <div class="panel prose">
-            <p>Beliefs carry provenance and confidence, so every observed entity records
-               where the knowledge came from. Validators price the model against the real
-               capture archive, and every archived binary message must survive a decode and
-               re-encode unchanged. Invariants raise where they are violated rather than
-               after several observations of the consequence.</p>
-            <p>The part I would keep in any project: each machine-checked claim about the
-               game's physics is one executable symbol, verified against the value or probe
-               grid its wiki claim records on every build, and re-derived from the run
-               archive by a separate audit. <strong>A measured claim that stops holding
-               fails the build instead of quietly rotting.</strong></p>
-            <p>It earned that discipline. An optimisation probed ten clean runs out of ten,
-               so I built and gated it; a second probe minutes later dropped <strong>7</strong>
-               of 10, and it was reverted the same night, before it ever ran live. Round one
-               alone would have shipped a change that cost time on every teleport.</p>
+            <p>The same bug class appeared in movement diagnostics. In the <strong>34</strong>-minute
+               run, <strong>102</strong> replies took longer than <strong>10</strong> seconds,
+               matching the <strong>102</strong> reported stalls. Across both runs with empty
+               tanks, the median wait was <strong>3.8</strong> seconds and the longest was
+               <strong>15.75</strong>. I raised the timeout to <strong>20</strong> seconds only
+               when the tank was empty.</p>
         </div>
     </div>
 
@@ -113,30 +74,18 @@
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of the wiki page
-               <code>tankpitbot</code> and checked mechanically before this page can deploy.
-               The project keeps its own wiki of 6 hubs and <strong>83</strong> pages as the
-               source of truth for wire protocol and mechanics; the session figures are in
-               its log with their artifact ids.</p>
-            <p><strong>Known limits.</strong> The session figures are one session, not an
-               average over many. The mutation sweep covered <strong>37</strong> of
-               <strong>483</strong> invariant guards once, found <strong>6</strong> survivors,
-               and killed them; it is not run on every build. Until 2026-09-14 this page said
-               the container's subtype byte was scrambled per session and could not be
-               trusted, a claim the decoder and the project's cipher page do not make;
-               re-measuring the numbers twice had not caught a wrong sentence.</p>
+            <p>Session numbers come from the August 25 and 26, 2026 log entries in the archived
+               <code>API</code> repository at <code>d896845</code>. The 84-kill run is a single
+               session, not an average.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The project: <a href="https://github.com/wagner-austin/API/tree/d89684561/clients/TankpitBot">API/clients/TankpitBot</a> at <code>d896845</code>.</li>
-                <li>The 32 signatures: <code>MSG_MIN_LENGTHS</code> in <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/TankpitBot/src/tankpit_bot/sniffer/constants.py">sniffer/constants.py</a>.</li>
-                <li>The cipher and the decoder inventory, with the corpus sweep: <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/TankpitBot/wiki/pages/xor-cipher.md">wiki/pages/xor-cipher.md</a> and <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/TankpitBot/wiki/pages/decode-coverage.md">wiki/pages/decode-coverage.md</a>.</li>
-                <li>The marathon, the two refutations and the reverted burst: <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/TankpitBot/wiki/log.md">wiki/log.md</a>, entries dated 2026-08-25 and 2026-08-26, artifact <code>bot-20260825-212920</code>.</li>
-                <li>The gate: <code>fail_under = 100</code> and <code>branch = true</code> in <a href="https://github.com/wagner-austin/API/blob/d89684561/clients/TankpitBot/pyproject.toml">pyproject.toml</a>.</li>
-                <li>This article's manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/a-model-that-checks-itself/provenance.json">provenance.json</a>.</li>
+                <li>Project tree at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/tree/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot">API/clients/TankpitBot</a>.</li>
+                <li>Session log covering the 84-kill run, late reply, and 102 move stalls: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/TankpitBot/wiki/log.md#L4720-L4753">wiki/log.md</a> (lines 4720 to 4753).</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/a-model-that-checks-itself/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

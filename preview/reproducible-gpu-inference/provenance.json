@@ -1,29 +1,16 @@
 {
   "deliverable": "preview/reproducible-gpu-inference/index.html",
-  "demonstrates": "Built a fixed-order arithmetic path that makes one model produce byte-identical output across nine NVIDIA GPUs, five architecture generations, two operating systems and two CUDA toolchains -- a property the vendor stack does not provide and PyTorch's determinism settings do not address.",
+  "demonstrates": "Matched GPT-2 inference scores on all 2,627 questions across five GPUs (and a GTX 1630 after fixing attention sums) by fixing the floating-point addition order, and measured the speed cost of the reference implementation.",
   "claims": [
-    {"figure": "2,627", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "A real workload, four cards, byte-identical (2026-08-31)", "note": "Items in the cloze set the historical claim was measured on, and the denominator of the headline result."},
-    {"figure": "900", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "A real workload, four cards, byte-identical (2026-08-31)", "note": "150 items across all six pairs of four cards. A count of pairwise comparisons, NOT of test items."},
-    {"figure": "198", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "A real workload, four cards, byte-identical (2026-08-31)", "note": "Pairwise comparisons exact under the VENDOR arm with both controls applied. Not a defaults baseline."},
-    {"figure": "150", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "A real workload, four cards, byte-identical (2026-08-31)", "note": "Items in the reduced set used for the cross-machine runs; the denominator for the GTX 1630's 147."},
-    {"figure": "147", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "Two more machines, and the residual finds its address", "note": "Items the GTX 1630 matched under the fixed-order arm, the only card ever to break the identity."},
-    {"figure": "15", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "The sm_75 residual is caught, named, and closed (2026-09-01)", "note": "Token length at which the value product diverges on sm_75."},
-    {"figure": "16", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "The sm_75 residual is caught, named, and closed (2026-09-01)", "note": "The other diverging token length."},
-
-    {"figure": "0.114%", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "A new toolchain and a Blackwell card change nothing the owned arms touch (2026-09-04)", "note": "Clopper-Pearson upper bound on the divergence rate from the full-set digest; the tightest row."},
-    {"figure": "0.072%", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "A new toolchain and a Blackwell card change nothing the owned arms touch (2026-09-04)", "note": "The same bound pooled across the battery."},
-    {"figure": "0.0381%", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "A new toolchain and a Blackwell card change nothing the owned arms touch (2026-09-04)", "note": "One divergence in a full 2,627-item run: the scale none of the bounds excludes."},
-
-    {"figure": "2", "wiki": "personal", "wiki_page": "cross-gpu-agreement-is-recoverable-by-disabling-split-k", "section": "The intervention, which is the part that settles it", "note": "Isolated matmul shapes agreeing across three cards under the default condition, of eight."},
-    {"figure": "8", "wiki": "personal", "wiki_page": "cross-gpu-agreement-is-recoverable-by-disabling-split-k", "section": "The intervention, which is the part that settles it", "note": "Shapes agreeing once split-K is removed, of eight. The same string in the result line is the count of GPU models the owned arithmetic has been run on, which resolves under a-loss-agrees § A new toolchain and a Blackwell card change nothing the owned arms touch (2026-09-04), where the roster names eight; the page had said nine until 2026-09-14."},
-    {"figure": "6", "wiki": "personal", "wiki_page": "a-loss-agrees-where-the-computation-does-not", "section": "A new toolchain and a Blackwell card change nothing the owned arms touch (2026-09-04)", "note": "Architecture families the eight models span: sm_70, sm_75, sm_80, sm_86, sm_89, sm_120. The article had said five."},
-
-    {"figure": "0%", "wiki": "personal", "wiki_page": "cross-gpu-agreement-is-recoverable-by-disabling-split-k", "section": "What it costs, measured", "note": "Lower end of the per-GEMM cost at a realistic batch size."},
-    {"figure": "13%", "wiki": "personal", "wiki_page": "cross-gpu-agreement-is-recoverable-by-disabling-split-k", "section": "What it costs, measured", "note": "Upper end of that range, on the noisiest card."},
-    {"figure": "84%", "wiki": "personal", "wiki_page": "cross-gpu-agreement-is-recoverable-by-disabling-split-k", "section": "What it costs, measured", "note": "The largest single-sequence penalty, the figure an earlier revision quoted as the headline."},
-
-    {"figure": "64", "wiki": "personal", "wiki_page": "cross-gpu-agreement-is-recoverable-by-disabling-split-k", "section": "Where the cost actually goes away", "note": "The batch size at which the cost exists, and the only point on the curve where it does."},
-    {"figure": "128", "wiki": "personal", "wiki_page": "cross-gpu-agreement-is-recoverable-by-disabling-split-k", "section": "Where the cost actually goes away", "note": "The batch size at which the cost has already collapsed. One doubling."}
+    {"figure": "2,627", "source": "private notes", "note": "Questions scored identically across five GPUs (V100, A30, A100, L40S, RTX 3090 Ti) and later between GTX 1630 and RTX 3090 Ti."},
+    {"figure": "42", "source": "private notes", "note": "Intermediate tensors out of 52 on the small GPT-2 probe that differed between V100 and Ampere cards despite matching rounded loss."},
+    {"figure": "52", "source": "private notes", "note": "Total traced tensors on the small GPT-2 probe."},
+    {"figure": "156", "source": "private notes", "note": "Minimum per-pair exact score matches out of 2,627 across four cluster GPUs with only split-K off and math attention set."},
+    {"figure": "1,650", "source": "private notes", "note": "Maximum per-pair exact score matches out of 2,627 across four cluster GPUs with only split-K off and math attention set."},
+    {"figure": "150", "source": "private notes", "note": "First 150 questions scored on GTX 1630 before fixing attention sums, where three scores differed."},
+    {"figure": "20", "source": "private notes", "note": "Questions timed on an RTX 3090 Ti comparing the reference implementation against the standard library."},
+    {"figure": "214.94", "source": "private notes", "note": "Seconds to score 20 questions on an RTX 3090 Ti with the fixed-order reference implementation."},
+    {"figure": "1.23", "source": "private notes", "note": "Seconds to score 20 questions on an RTX 3090 Ti with the standard library."}
   ],
-  "allowed_non_figures": ["1630", "3070", "3090", "6000"]
+  "allowed_non_figures": ["0", "2", "100", "30", "40", "3090", "1630", "2026", "d896845"]
 }

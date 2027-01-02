@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
-<title>Gradient boosting, written twice then halved &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving ClearGBM from Python to Rust &middot; Austin Wagner</title>
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -15,7 +15,7 @@
         <img class="hero-bird" src="/assets/hero.webp" alt="" aria-hidden="true">
     </a>
     <div class="hero-text">
-        <h1>Gradient boosting, written twice then halved</h1>
+        <h1>Moving ClearGBM from Python to Rust</h1>
         <p class="role"><a href="/">Austin Wagner</a></p>
     </div>
 </div>
@@ -24,66 +24,29 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I implemented gradient boosting in NumPy, then moved the computation
-               to Rust. I compared the implementations before deleting the NumPy version. The Rust
-               core handled histogram building, tree construction and prediction behind a typed
-               Python interface.</p>
+            <p class="result">I moved ClearGBM's training and prediction code to Rust and deleted
+               6,910 lines of Python source and 7,677 lines of tests. Before removing the Python
+               version, I gave both versions the same decision tree and the same inputs. I checked
+               that their predictions agreed within a small numerical tolerance.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>A Rust implementation behind a typed Python interface replaced the NumPy implementation.</dd>
                 <dt>Built with</dt>
-                <dd>Rust, PyO3, numpy, mypy under strict settings.</dd>
+                <dd>Rust, PyO3, Python, NumPy, mypy.</dd>
+                <dt>Status</dt>
+                <dd>Archived with the rest of the monorepo.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">The sequence is the point, not the Rust</h2>
+        <h2 class="section">How I ported and removed the Python version</h2>
         <div class="panel prose">
-            <p>Histogram binning, split-gain computation and the leaf-value update are where
-               the algorithm actually lives, and they are exactly the parts a library hides.
-               Writing them once is the part that teaches you the algorithm.</p>
-            <p>Writing them <em>twice</em> is what made the port safe. The numpy version was
-               an executable specification the Rust core had to agree with: an oracle to port
-               against, which most from-scratch implementations never have, because they have
-               nothing to be wrong relative to.</p>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">Then the oracle was deleted</h2>
-        <div class="panel prose">
-            <p>Once the Rust core matched and was fully covered, the numpy implementation
-               became a liability rather than an asset: two implementations that can drift,
-               and a tempting fallback path that would hide a broken build.</p>
-            <p>So it went. The native library is now a hard dependency: if it is absent the
-               package raises at import time rather than quietly running a slower, different
-               answer. What remains in Python is a typed façade that pins every native
-               callable to a protocol, so the type checker sees real signatures instead of an
-               opaque object. The façade's own statement of the rule:</p>
-<pre><code>Strict typing only: no ``Any``, no ``cast``, no ``type: ignore``. If
-``cleargbm_rs`` is not installed, this module raises ``ImportError`` at import
-time -- there is no Python fallback.</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/d89684561/libs/cleargbm/src/cleargbm/_rust.py">libs/cleargbm/src/cleargbm/_rust.py</a>, module docstring.</p>
-            <div class="callout">
-                <p>The port is the achievement. The reference implementation was scaffolding,
-                   and scaffolding comes down.</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">It competes in someone else's harness</h2>
-        <div class="panel prose">
-            <p>It is not a standalone repository with a benchmark notebook. It is two of the
-               <strong>12</strong> model backends in a risk-prediction service, a classifier
-               and a regressor, sitting behind the same interface
-               as XGBoost and LightGBM and selectable per request, so it is evaluated on the
-               same datasets, through the same training and explainability machinery, as the
-               production libraries I wrote it to understand.</p>
-            <p>The companion evidence is the opposite shape: <a href="/preview/lightgbm-contributions/">nine merged patches into
-               LightGBM itself</a>. One shows the algorithm is understood; the other shows a
-               large unfamiliar codebase can be worked in under review.</p>
+            <p>I wrote the first version in NumPy so I could check the Rust code against it. I kept
+               the Python interface. If the Rust extension was missing, the import failed
+               immediately.</p>
+            <p>In commit <a href="https://github.com/wagner-austin/API/commit/f7c61172c6c9f95ee796489c7c2a1ab9ad7a21bd"><code>f7c61172</code></a>
+               (July 21, 2026), I removed the NumPy compute modules and their tests so there was
+               only one implementation to maintain and no fallback path. The Python entry point
+               validates inputs and calls directly into the compiled Rust extension.</p>
         </div>
     </div>
 
@@ -93,29 +56,20 @@ time -- there is no Python fallback.</code></pre>
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of the wiki page
-               <code>cleargbm</code> and checked mechanically before this page can deploy.
-               That page pins the retirement to the commit that performed it and separates it
-               from a later packaging change four weeks afterwards, because the two are
-               routinely collapsed into one story and only the first one removed compute.</p>
-            <p><strong>Known limits.</strong> "Pure Rust" is true of the compute path and of
-               the crate's contents, not of the shipped package: a typed Python API surface
-               remains, and it has grown by about half since mid-August. No benchmark is
-               claimed here: being selectable alongside XGBoost and LightGBM in one harness
-               is a statement about structure, not about winning. Until 2026-09-14 this page
-               said "roughly 10k lines" were deleted, a figure that matched neither the
-               source nor the source-plus-tests count.</p>
+            <p>The 6,910 source and 7,677 test line counts are gross deletions under
+               <code>libs/cleargbm/src/</code> and <code>libs/cleargbm/tests/</code> in commit
+               <code>f7c61172</code> (July 21, 2026) in the archived <code>API</code> repository.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The Python package: <a href="https://github.com/wagner-austin/API/tree/d89684561/libs/cleargbm">API/libs/cleargbm</a>; the Rust crate: <a href="https://github.com/wagner-austin/API/tree/d89684561/libs/cleargbm_rs">libs/cleargbm_rs</a>, with <code>pyo3 = "0.27.2"</code> in its <a href="https://github.com/wagner-austin/API/blob/d89684561/libs/cleargbm_rs/Cargo.toml">Cargo.toml</a>.</li>
-                <li>The retirement commit: <a href="https://github.com/wagner-austin/API/commit/f7c61172">f7c61172</a>, 2026-07-21, whose diff carries the 6,910 and 7,677 deleted lines and the 555 to 182 test counts.</li>
-                <li>The typed façade quoted above: <a href="https://github.com/wagner-austin/API/blob/d89684561/libs/cleargbm/src/cleargbm/_rust.py">_rust.py</a>; the single native call: <a href="https://github.com/wagner-austin/API/blob/d89684561/libs/cleargbm/src/cleargbm/ensemble.py">ensemble.py</a>.</li>
-                <li>Where it competes: the <code>cleargbm</code> and <code>cleargbm_reg</code> backends in <a href="https://github.com/wagner-austin/API/tree/d89684561/libs/covenant_ml/src/covenant_ml/backends/cleargbm">covenant_ml/backends/cleargbm</a>.</li>
-                <li>This article's manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/gradient-boosting-twice/provenance.json">provenance.json</a>.</li>
+                <li>Archived Python wrapper and Rust crate at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/tree/d89684561d6b4bf14cb91a4ada6b537ef292f686/libs/cleargbm">libs/cleargbm</a> and <a href="https://github.com/wagner-austin/API/tree/d89684561d6b4bf14cb91a4ada6b537ef292f686/libs/cleargbm_rs">libs/cleargbm_rs</a> (<a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/libs/cleargbm_rs/Cargo.toml#L21">Cargo.toml</a>).</li>
+                <li>Pre-deletion Python-to-Rust comparison test: <a href="https://github.com/wagner-austin/API/blob/06ed32c9620249c653e77bc1076955a04a229566/libs/cleargbm/tests/test_rust_adapters.py#L209-L220">test_rust_adapters.py</a>.</li>
+                <li>Retirement commit: <a href="https://github.com/wagner-austin/API/commit/f7c61172c6c9f95ee796489c7c2a1ab9ad7a21bd">f7c61172</a> (July 21, 2026).</li>
+                <li>Native import and training dispatch at <code>d896845</code>: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/libs/cleargbm/src/cleargbm/_rust.py#L398-L403">_rust.py</a> and <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/libs/cleargbm/src/cleargbm/ensemble.py#L189-L200">ensemble.py</a>.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/gradient-boosting-twice/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

@@ -1,0 +1,26 @@
+{
+  "deliverable": "preview/coding-agent-workflow/index.html",
+  "demonstrates": "Brought routine MCP platform changes from 2+ hours to 15-30 minutes by reducing concurrent coding agents from 10 to 4 and removing the three-branch batch limit, added inbox read tracking and indexed unread counts after an agent missed 85 messages, and retired the custom task board in December 2026.",
+  "claims": [
+    {"figure": "10", "source": "author workflow summary", "note": "Concurrent coding agents before reducing concurrency to 4."},
+    {"figure": "4", "source": "author workflow summary", "note": "Concurrent coding agents after reducing concurrency."},
+    {"figure": "2+", "source": "author workflow summary", "note": "Routine MCP platform change duration in hours before workflow changes."},
+    {"figure": "15", "source": "author workflow summary", "note": "Lower end of routine change duration in minutes after workflow changes."},
+    {"figure": "30", "source": "author workflow summary", "note": "Upper end of routine change duration in minutes after workflow changes."},
+    {"figure": "20", "source": "author workflow summary", "note": "Example code-change duration in minutes that waited 1-2.5 hours to merge."},
+    {"figure": "1", "source": "author workflow summary", "note": "Lower end of merge-queue wait in hours for a 20-minute change."},
+    {"figure": "2.5", "source": "author workflow summary", "note": "Upper end of merge-queue wait in hours for a 20-minute change."},
+    {"figure": "12", "source": "author workflow summary", "note": "Approximate median merge-queue wait in seconds in four-agent runs."},
+    {"figure": "1.5", "source": "author workflow summary", "note": "Approximate multi-package validation time in minutes in four-agent runs."},
+    {"figure": "85", "source": "author workflow summary and private notes", "note": "Lower end of task time spent on implementation (85-95%) in four-agent runs; also 85 unread messages missed by one agent on the retired task board."},
+    {"figure": "95%", "source": "author workflow summary", "note": "Upper end of task time spent on implementation in four-agent runs."},
+    {"figure": "48", "source": "private notes", "note": "Hours in the trailing audit window ending September 10, 2026."},
+    {"figure": "735", "source": "private notes", "note": "Post audit rows carrying an agent label out of 736 in that 48-hour window."},
+    {"figure": "736", "source": "private notes", "note": "Total post audit rows in that 48-hour window."},
+    {"figure": "0", "source": "private notes", "note": "Queue-read audit rows carrying an agent label out of 21 before read tracking shipped."},
+    {"figure": "21", "source": "private notes", "note": "Total queue-read audit rows in that 48-hour window."},
+    {"figure": "600", "source": "private notes", "note": "Median inbox latency in milliseconds before replacing a regex scan with an indexed lookup."},
+    {"figure": "23", "source": "private notes", "note": "Median inbox latency in milliseconds after replacing the regex scan with an indexed lookup."}
+  ],
+  "allowed_non_figures": ["29", "68", "79", "2026", "c447b0c"]
+}

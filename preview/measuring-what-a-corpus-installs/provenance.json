@@ -1,24 +1,14 @@
 {
   "deliverable": "preview/measuring-what-a-corpus-installs/index.html",
-  "demonstrates": "Built a 2,627-item extraction instrument and established its floor before reading any result, then ran a seven-arm ablation that found one published corpus intervention inert under every condition its source specifies, caught and retracted a statistical error in my own analysis, and surfaced a training-service defect while writing the controls.",
+  "demonstrates": "Withdrew a topic-label claim after question-by-question comparisons across three pairs of runs on 2,627 questions showed the 0.36 percentage-point gain was indistinguishable from chance, measured -6.14 points from web-text dilution and +2.94 points from sentence-shuffled copies against their respective baselines, and fixed a single-file corpus-split bug.",
   "claims": [
-    {"figure": "2,627", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The instrument came first", "note": "Four-way cloze items generated from the wiki's own citation apparatus, masking only numeric values."},
-    {"figure": "52.3%", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The instrument came first", "note": "Score of an unexposed model: the floor every result is read as lift over, established before any arm was scored."},
-    {"figure": "25.0%", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The instrument came first", "note": "Chance baseline for four-way items. The gap between this and 52.3% is the reason raw accuracy is uninterpretable here."},
-
-    {"figure": "6.14", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The result, including the part that failed", "note": "Dilution contrast, negative and decisive on every seed."},
-    {"figure": "2.94", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The result, including the part that failed", "note": "Augmentation contrast, positive and decisive on every seed. Reported as a lower bound, not as the intervention."},
-    {"figure": "0.36", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The result, including the part that failed", "note": "Marker contrast: not distinguishable from noise. The published result that failed to replicate."},
-    {"figure": "0.22", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The result, including the part that failed", "note": "Marker with cooldown, null."},
-    {"figure": "0.06", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The result, including the part that failed", "note": "Marker with loss-masking, null, and the seeds disagree on sign."},
-
-    {"figure": "14.0", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The error I caught in my own work", "note": "The one-sample t that made markers look real. Quoted BECAUSE it was an artifact of a shared item set, not because it supported anything."},
-
-    {"figure": "91", "wiki": "me", "wiki_page": "extraction-ablation", "section": "The defect the controls surfaced", "note": "Corpus fixtures across the Model-Trainer suite that used a single-file corpus when the splitter's single-file branch returned the same file as train, validation and test; the fix commit 3ce75c2f0 carries the same count. Fixed 2026-08-20."},
-
-    {"figure": "6.21%", "wiki": "me", "wiki_page": "extraction-ablation", "section": "Why this belongs in a portfolio", "note": "Share of prose sentences admitting a deterministic rewrite, measured rather than assumed, which is why the augmentation arm is a lower bound."},
-
-    {"figure": "1.5", "wiki": "personal", "wiki_page": "marker-effect-across-four-scales", "section": "The marker contrast, paired by seed", "note": "Billions of parameters at the largest rung, where the marker contrast turns negative. Cited to the scale page rather than to extraction-ablation, whose own prose described this arm as still running until 2026-09-12."}
+    {"figure": "2,627", "source": "private notes", "note": "Four-choice numeric cloze questions generated from private notes."},
+    {"figure": "52.3%", "source": "private notes", "note": "Unexposed GPT-2 accuracy baseline on the 2,627 items (1,374 / 2,627)."},
+    {"figure": "25.0%", "source": "private notes", "note": "Random four-choice chance baseline."},
+    {"figure": "0.36", "source": "private notes", "note": "Mean accuracy difference (+0.36 percentage points) across three pairs of runs with and without topic labels; indistinguishable from chance when compared question by question."},
+    {"figure": "6.14", "source": "private notes", "note": "Mean accuracy drop (-6.14 percentage points) from adding seven parts web text to one part notes compared with training on the notes alone."},
+    {"figure": "2.94", "source": "private notes", "note": "Mean accuracy gain (+2.94 percentage points) from training on sentence-shuffled copies compared with the topic-labeled diluted version."},
+    {"figure": "91", "source": "https://github.com/wagner-austin/API/commit/3ce75c2f07a2525250eda7d29e997faaf6fdd147", "note": "Test fixtures affected by the single-file corpus splitter defect recorded in commit 3ce75c2f0."}
   ],
-  "allowed_non_figures": []
+  "allowed_non_figures": ["2", "17", "20", "14", "2026", "2025", "2024", "3ce75c2f0", "d896845"]
 }

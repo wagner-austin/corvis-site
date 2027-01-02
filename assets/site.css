@@ -1,6 +1,6 @@
 @import "tokens.css?v=2f1fca80";
 @import "home.css?v=fb0bbf1c";
-@import "article.css?v=328b4377";
+@import "article.css?v=eaf81294";
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
@@ -8,7 +8,8 @@ body {
     color: var(--gray-800);
 }
 html:has(.page) { font-size: 112.5%; background: var(--night); }
-body:has(.page) { min-width: 1200px; background: var(--night); }
+body:has(.page) { background: var(--night); }
+html:not(.article) body:has(.page) { min-width: 1200px; }
 .page { position: relative; min-height: 100vh; background: var(--page-gradient); }
 .home .page { min-height: 0; }
 .article .page { background: var(--article-gradient); }

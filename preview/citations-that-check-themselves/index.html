@@ -2,9 +2,9 @@
 <html lang="en" class="article">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Citations that check themselves &middot; Austin Wagner</title>
-<link rel="stylesheet" href="/assets/site.css?v=5ee4858d">
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
 </head>
 <body>
 
@@ -24,92 +24,41 @@
 
     <div class="block">
         <div class="panel">
-            <p class="result">I added citation checks to my research notes so I could compare
-               references with saved sources during writing. The checks used PDF and captured-page
-               hashes, document queries and git records to identify missing or changed evidence.
-               Depending on the check, a failure blocked the write, produced a warning or became an
-               audit finding.</p>
+            <p class="result">I found errors in 14 of the 20 source pages I used for these
+               articles. All 14 had a high confidence rating.</p>
             <dl class="facts">
-                <dt>Result</dt>
-                <dd>Missing or changed source evidence was reported through the configured enforcement tier.</dd>
                 <dt>Built with</dt>
-                <dd>TypeScript, PostgreSQL, hybrid dense + BM25 retrieval, MCP tools.</dd>
+                <dd>TypeScript, PostgreSQL, Git, MCP tools.</dd>
+                <dt>Status</dt>
+                <dd>Retired in December 2026.</dd>
             </dl>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">One contract per kind of evidence</h2>
+        <h2 class="section">What the checks caught and missed</h2>
         <div class="panel prose">
-            <p>"Cite your source" means different things depending on what the source
-               <em>is</em>, and a single rule for all of them either blocks honest writing or
-               waves through unverifiable claims.</p>
-            <div class="tablewrap">
-            <table>
-                <thead><tr><th>Contract</th><th>Wikis</th><th>What a page must pin</th></tr></thead>
-                <tbody>
-                    <tr><td>PDF archive</td><td class="num">1</td><td>A local PDF, its SHA-256, and the vault document id, so the paper a claim rests on is the one still on disk</td></tr>
-                    <tr><td>Captured HTML</td><td class="num">2</td><td>The saved page, its hash, its URL and the date captured, for sources that change under you</td></tr>
-                    <tr><td>Document vault</td><td class="num">1</td><td>A query that must resolve to at least one hit in the document store, re-checked rather than assumed</td></tr>
-                    <tr><td>Code paths</td><td class="num">10</td><td>Source paths plus each cited file's git blob hash, so editing the code invalidates the citation</td></tr>
-                    <tr><td>External URLs</td><td class="num">4</td><td>Nothing, and the contract says so explicitly, because those wikis have no local archive to pin; their sources are live URLs and repository paths</td></tr>
-                </tbody>
-            </table>
-            </div>
-            <p>The last row is the one worth arguing about. Declaring "these wikis pin
-               nothing, and here is why" is a stronger position than quietly exempting them,
-               because the exemption is then visible and has to be defended. The rules that
-               remain universal still apply, so every footnote must name a page, section,
-               URL, line anchor or commit.</p>
-            <p>A code-paths page looks like this in the public monorepo, copied from its
-               frontmatter: the audit re-hashes each path and fails the page when a pin no
-               longer matches.</p>
-<pre><code>source_paths:
-  - services/Model-Trainer/src/model_trainer/cli/cartridge_composition_sweep.py
-  - services/Model-Trainer/src/model_trainer/core/services/model/cartridge_measurement.py
-source_git_blobs:
-  "services/Model-Trainer/src/model_trainer/cli/cartridge_composition_sweep.py": 2abd00e4e999a0b87a27f40d6f3650f7629b0684
-  "services/Model-Trainer/src/model_trainer/core/services/model/cartridge_measurement.py": 9856d519c51064f045c27e30c1ab65192cfb99e2</code></pre>
-            <p class="excerpt-src"><a href="https://github.com/wagner-austin/API/blob/c447b0c407b34f457af4984bd0ca05a5e3981a68/wiki/pages/model-trainer-composition-ceiling.md">API/wiki/pages/model-trainer-composition-ceiling.md</a>, frontmatter at <code>c447b0c</code>; two of its four paths and their pins shown.</p>
+            <p>One page said a tool had eight commands. It listed seven. The tool actually had
+               <strong>15</strong>.</p>
+            <p>By September 14, 2026, my checks covered <strong>18</strong> wikis. I checked whether saved
+               PDFs and web pages had changed. I checked that document searches still returned a
+               result. I used Git to flag changes to files I cited.</p>
+            <p>When I moved one page from one wiki to another, a separate check caught four
+               outdated counts. Each wiki had an outdated page total and an outdated count for the
+               topic. I still had to read each source to see whether it supported what I wrote.</p>
         </div>
     </div>
 
     <div class="block">
-        <h2 class="section">The rule that made this page possible</h2>
+        <h2 class="section">Why I retired the checker</h2>
         <div class="panel prose">
-            <p>Change a cited file and the pin stops matching, so the page is flagged as
-               describing code that has moved rather than continuing to read as current. It
-               is the same mechanism the article you are reading depends on: every figure on
-               this site is bound to a named wiki page <em>and section</em> and re-resolved
-               before the page can deploy.</p>
-            <p>Writing and then auditing the first <strong>14</strong> articles found
-               <strong>14</strong> of their <strong>20</strong> source pages carrying a wrong
-               claim, every one marked high confidence. One described an actively running
-               project as mothballed. One said "eight commands" while naming seven, against a
-               real <strong>15</strong>. Re-counting a page's numbers had not caught its
-               sentences.</p>
-            <div class="callout">
-                <p>The audit checks the claims; something else has to check the container. A
-                   separate guard verifies each wiki's index counts against the files on
-                   disk, and it caught a page moved between two wikis that left four counts
-                   behind: <strong>858</strong> declared against <strong>857</strong> on disk,
-                   <strong>70</strong> against <strong>69</strong>, <strong>37</strong> against
-                   <strong>38</strong>, <strong>11</strong> against <strong>12</strong>, in one
-                   red run.</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="block">
-        <h2 class="section">Why an agent needs this more than a person does</h2>
-        <div class="panel prose">
-            <p>A person writing from a source they just read is unlikely to invent a figure. A
-               language model asked to summarise a corpus will produce something plausible
-               whether or not the corpus supports it, and plausible is the failure mode that
-               survives review.</p>
-            <p>So the check is not advice, it is a gate: the same rules run in the write
-               transaction, on the filesystem, and through the tool an agent calls, and a
-               claim that fails them does not land.</p>
+            <p>I tracked the version of the whole file. Even a change to an unrelated line meant
+               updating the reference. In a <strong>30</strong>-day review of one wiki, I found
+               that <strong>216</strong> of <strong>1,213</strong> commits changed only dates or
+               the file versions recorded in my notes.</p>
+            <p>In December 2026, I removed this site's automated check for figures and retired the
+               citation checker. I now check each figure against its source when I write or update
+               an article.</p>
         </div>
     </div>
 
@@ -119,28 +68,18 @@ source_git_blobs:
     <div class="block">
         <h2 class="section">Record</h2>
         <div class="panel prose">
-            <p>Every figure above is bound to a named section of a wiki page and checked
-               mechanically before this page can deploy: the contract kinds and counts to
-               <code>wiki-check-audit-chain</code>, the page move to
-               <code>wiki-structure-guards</code> (both in the codebase wiki that is itself
-               under the code-paths contract, so they pin the blob hashes of the audit engine
-               they describe), and the stale-page tally to <code>public-dashboards</code>.</p>
-            <p><strong>Known limits.</strong> The engine ran <strong>77</strong> rules on
-               2026-09-14 and had grown by <strong>11</strong> between two readings without
-               the audit noticing, because a pin covering one file attests to one file. None
-               of this checks whether a claim is <em>true</em>, only whether it is anchored
-               to something a reader can open.</p>
+            <p>I measured the work of keeping references current in one wiki over the
+               <strong>30</strong> days ending December 18, 2026.</p>
         </div>
     </div>
     <div class="block">
         <h2 class="section">Sources</h2>
         <div class="panel prose">
             <ul>
-                <li>The audit engine and the three wiki pages named above live in a private
-                    repository; the wiki pages cannot be linked from here.</li>
-                <li>A wiki under the code-paths contract, public: <a href="https://github.com/wagner-austin/API/tree/c447b0c407b34f457af4984bd0ca05a5e3981a68/wiki">API/wiki</a> at <code>c447b0c</code>, every page carrying <code>source_git_blobs</code>.</li>
-                <li>The site's former provenance gate checked each manifest locally against the private wiki before deploy; its script has since been retired.</li>
-                <li>This article's own manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/citations-that-check-themselves/provenance.json">provenance.json</a>, one entry per figure above.</li>
+                <li>Example of file-version references in an archived public repository: <a href="https://github.com/wagner-austin/API/blob/c447b0c407b34f457af4984bd0ca05a5e3981a68/wiki/pages/model-trainer-composition-ceiling.md#L8-L17">API/wiki/pages/model-trainer-composition-ceiling.md</a> (lines 8 to 17 at <code>c447b0c</code>).</li>
+                <li>Source for the 15-command count in that same archived repository: <a href="https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/tools/hpc3/pyproject.toml#L29-L44">API/tools/hpc3/pyproject.toml</a> (lines 29 to 44 at <code>d896845</code>).</li>
+                <li>The retired citation checker, index-count check, and private wikis live in private repositories and cannot be linked publicly.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/citations-that-check-themselves/provenance.json">provenance.json</a>.</li>
             </ul>
         </div>
     </div>

@@ -1,17 +1,14 @@
 {
   "deliverable": "preview/inferring-an-engine-from-inside/index.html",
-  "demonstrates": "Built a headless harness that runs inside an obfuscated game's JVM to read real state and issue real orders, gated engine claims on the JVM's own bytecode verifier, and certified solo runs bit-identical per seed within one environment so strategy experiments have a control.",
+  "demonstrates": "Built a headless JVM-injected strategy harness that achieved bit-identical replays on a 24-match panel within one environment, then showed repeatability broke on difficulty 3 (survival differed in all 12 pairs, including 4 on the same machine, and 7 recorded different loss labels).",
   "claims": [
-    {"figure": "12", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "Reproducibility", "note": "Pairs of the 24-member panel that were bit-identical, out of 12, at the 2026-08-31 re-certification."},
-    {"figure": "250", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "Reproducibility", "note": "Samples per pair over which each pair's world digests agreed."},
-    {"figure": "24", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "Reproducibility", "note": "Members in the replication panel."},
-    {"figure": "300", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "Reproducibility", "note": "Frame from which the same members diverge when compared across the two environments, the reason cross-environment identity is open."},
-    {"figure": "201", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "Experiments that are controlled by construction", "note": "Authored doctrine files committed at API d89684561, counted with git ls-tree."},
-    {"figure": "235", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "Experiments that are controlled by construction", "note": "Committed sweep definition files, .txt only."},
-    {"figure": "554", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "Experiments that are controlled by construction", "note": "Generated doctrine candidates on disk under doctrines/search and doctrines/evolve, ignored by the repository on purpose."},
-    {"figure": "729", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "Experiments that are controlled by construction", "note": "The 2026-09-11 working-tree count that summed authored and generated files; quoted only to say it was wrong to present as one number."},
-    {"figure": "5", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "The rest", "note": "Hubs in the project's own wiki."},
-    {"figure": "56", "wiki": "me", "wiki_page": "rustedwarfarebot", "section": "The rest", "note": "Pages in the project's own wiki, committed at d89684561; was 55 on 2026-09-11."}
+    {"figure": "12", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/wiki/pages/policy-determinism.md#L175-L196", "note": "Pairs in the 24-member panel (12/12 bit-identical within one environment) and seeds in the Impossible-difficulty detpair24 test (0/12 identical)."},
+    {"figure": "24", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/wiki/pages/policy-determinism.md#L175-L176", "note": "Members in the August 31, 2026 determinism certification panel."},
+    {"figure": "250", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/wiki/pages/policy-determinism.md#L176", "note": "Samples per pair checked in the August 31 panel."},
+    {"figure": "300", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/wiki/pages/policy-determinism.md#L180-L199", "note": "Frame from which credits differed between Docker and cluster, and lower bound of the frame span where same-machine Impossible pairs diverged."},
+    {"figure": "7", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/wiki/pages/policy-determinism.md#L195-L196", "note": "Pairs out of 12 on difficulty 3 where the game recorded two different loss labels ('wiped' and 'defeated')."},
+    {"figure": "4", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/wiki/pages/policy-determinism.md#L197-L200", "note": "Pairs in detpair24 run on the same cluster node whose survival time still differed."},
+    {"figure": "1,800", "source": "https://github.com/wagner-austin/API/blob/d89684561d6b4bf14cb91a4ada6b537ef292f686/clients/RustedWarfareBot/wiki/pages/policy-determinism.md#L199", "note": "Upper bound of the frame span (300 to 1,800) where the 4 same-machine Impossible pairs diverged."}
   ],
-  "allowed_non_figures": []
+  "allowed_non_figures": ["3", "6", "31", "2026", "165", "215", "d896845"]
 }

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" class="article">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutting wait time in my coding-agent workflow &middot; Austin Wagner</title>
+<link rel="stylesheet" href="/assets/site.css?v=01f1ec4e">
+</head>
+<body>
+
+<div class="page">
+
+<div class="header">
+    <a class="hero-home" href="/" aria-label="Austin Wagner, home">
+        <img class="hero-bird" src="/assets/hero.webp" alt="" aria-hidden="true">
+    </a>
+    <div class="hero-text">
+        <h1>Cutting wait time in my coding-agent workflow</h1>
+        <p class="role"><a href="/">Austin Wagner</a></p>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="block">
+        <div class="panel">
+            <p class="result">Routine changes on my MCP platform went from 2+ hours to 15&ndash;30
+               minutes. I found that finished changes were waiting in line to merge. I cut the
+               number of coding agents running at once from 10 to 4 and changed how I tested and
+               merged their work.</p>
+            <dl class="facts">
+                <dt>Built with</dt>
+                <dd>TypeScript, PostgreSQL, Git, MCP tools.</dd>
+                <dt>Status</dt>
+                <dd>Custom task board retired; coding work moved to standard tools.</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="block">
+        <h2 class="section">Clearing the merge-queue bottleneck</h2>
+        <div class="panel prose">
+            <p>After adding per-task timing and token tracking, I found that finished branches were
+               queued behind a single merge lock. In some cases, a <strong>20</strong>-minute code
+               change spent another <strong>1</strong>&ndash;<strong>2.5</strong> hours waiting to
+               merge.</p>
+            <p>To reduce that wait, I:</p>
+            <ul>
+                <li>Cut concurrent coding agents from <strong>10</strong> to <strong>4</strong> to limit competition for the merge lock.</li>
+                <li>Removed the three-branch batch limit so more pending branches could be tested and merged together.</li>
+            </ul>
+            <p>In four-agent runs afterward, median merge-queue wait was about <strong>12</strong>
+               seconds, multi-package validation took around <strong>1.5</strong> minutes, and
+               <strong>85</strong>&ndash;<strong>95%</strong> of task time went to
+               implementation.</p>
+        </div>
+    </div>
+
+    <div class="block">
+        <h2 class="section">What I built before retiring the custom board</h2>
+        <div class="panel prose">
+            <p>Earlier in the same system, I ran a custom PostgreSQL task board whose update trail
+               granted the application role no <code>UPDATE</code> or <code>DELETE</code>
+               permissions and checked session identity on writes.</p>
+            <p>One agent checked the general feed about ten times but missed <strong>85</strong>
+               messages addressed to it. It reported a bug that one of those messages said was
+               already fixed. In a <strong>48</strong>-hour audit window ending September 10, 2026,
+               <strong>735</strong> of <strong>736</strong> post rows carried an agent label
+               while <strong>0</strong> of <strong>21</strong> queue reads did.</p>
+            <p>I recorded when agents read their own inboxes and showed them the unread count each
+               time they posted. Replacing a regex scan over updates with an indexed lookup cut
+               median inbox latency from <strong>600</strong> ms to <strong>23</strong> ms. On
+               December 29, 2026, I retired the custom task board rather than keep maintaining my
+               own coordination service.</p>
+        </div>
+    </div>
+
+</div>
+
+<div class="container sources">
+    <div class="block">
+        <h2 class="section">Record</h2>
+        <div class="panel prose">
+            <p>Workflow timing numbers come from my own timing traces and published summary; the
+               audit-log census covers a 48-hour window ending September 10, 2026.</p>
+        </div>
+    </div>
+    <div class="block">
+        <h2 class="section">Sources</h2>
+        <div class="panel prose">
+            <ul>
+                <li>Client-side queue watcher showing caller-keyed identity in the archived repository at <code>c447b0c</code>: <a href="https://github.com/wagner-austin/API/blob/c447b0c407b34f457af4984bd0ca05a5e3981a68/tools/board-watch/src/board_watch/watch.py#L68-L79">tools/board-watch/src/board_watch/watch.py</a> (lines 68 to 79).</li>
+                <li>The retired task board, migrations, and workflow timing traces live in private repositories and cannot be linked publicly.</li>
+                <li>This article's figure manifest: <a href="https://github.com/wagner-austin/corvis-site/blob/main/preview/coding-agent-workflow/provenance.json">provenance.json</a>.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <a href="/">Back to austinwagner.org</a>
+</footer>
+
+</div>
+
+</body>
+</html>
