@@ -15,7 +15,7 @@ Public pages hosted at [austinwagner.org](https://austinwagner.org). Public doma
 
 ## Work
 
-Use Node 24, npm, rsync and Make. Reuse the shared theme (`data-theme="inverted"` reverses the gradient and lightens the bird; keep text in panels):
+Use Node 24, npm, Hugo, rsync and Make. Reuse the shared theme (`data-theme="inverted"` reverses the gradient and lightens the bird; keep text in panels):
 
 ```html
 <!doctype html><html lang="en" data-theme="light">
@@ -26,7 +26,7 @@ Use Node 24, npm, rsync and Make. Reuse the shared theme (`data-theme="inverted"
 <section class="panel"><a class="chip" href="/">Home</a></section></div></main></body></html>
 ```
 
-Add new public directories to the `pages` target in [Makefile](Makefile). When editing theme CSS, update `?v=` hashes with the first eight SHA-256 hex digits of each file (imports first, then `site.css` links here and in HTML).
+Add new public directories to the `pages` target in [Makefile](Makefile). Article pages under `preview/<slug>/index.html` declare a `title` front-matter field and use [layouts/single.html](layouts/single.html), which hashes `assets/site.css` automatically. When editing theme CSS, update `?v=` hashes with the first eight SHA-256 hex digits of each file (imports first, then `site.css` links here and in standalone HTML).
 
 Preview locally:
 

@@ -1,0 +1,17 @@
+baseURL = "https://austinwagner.org/"
+locale = "en"
+disableKinds = ["home", "section", "taxonomy", "term", "RSS", "sitemap", "robotsTXT", "404"]
+disableHugoGeneratorInject = true
+
+[security]
+allowContent = ["^text/html$"]
+
+[[module.mounts]]
+source = "preview"
+target = "content/preview"
+files = [
+  "! /a-board-that-refuses/**",
+  "! /a-page-inside-a-proxy/**",
+  "! /architecture-as-code/**",
+  "/*/index.html",
+]

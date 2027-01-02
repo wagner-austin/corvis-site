@@ -11,6 +11,7 @@ pages:
 	rsync -rR CNAME *.html *.txt sitemap.xml assets/*.css assets/hero.webp \
 		flock-investigation ics5 presentation preview sculc2026 \
 		rabbit/*.html rabbit/audio rabbit/bundle rabbit/dist/sprites _site/
+	hugo --noBuildLock -d _site
 
 lint:
 	npm --prefix rabbit run lint
