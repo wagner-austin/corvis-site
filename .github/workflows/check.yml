@@ -32,11 +32,12 @@ jobs:
       - uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf
         with:
           hugo-version: '0.174.0'
+      - run: make pages
       - name: No comments in code
         run: |
-          npx --yes --package @ast-grep/cli@latest -c 'ast-grep --version && ast-grep scan --no-ignore hidden --no-ignore vcs --no-ignore dot --no-ignore exclude --no-ignore global --no-ignore parent'
+          ./rabbit/node_modules/.bin/ast-grep --version
+          git ls-files -z | xargs -0 ./rabbit/node_modules/.bin/ast-grep scan --no-ignore hidden --no-ignore vcs --no-ignore dot --no-ignore exclude --no-ignore global --no-ignore parent --
           ! git grep -n 'ast-grep-[i]gnore'
-      - run: make pages
       - run: make lint
       - run: npx playwright install --with-deps chromium
         working-directory: rabbit
