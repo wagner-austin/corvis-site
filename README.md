@@ -40,7 +40,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 ## Count a result
 
 1. Run `make check` (builds `_site`, lints HTML/CSS/links and runs Chromium tests).
-2. Open a draft pull request and call an independent reader with the [reader](.github/ISSUE_TEMPLATE/reader.md) Issue form.
+2. Open a draft pull request and have an independent reader review the change before merging.
 3. Merging into `main` publishes at once (GitHub Actions builds, tests and deploys the staged site). Work is finished when temporary attempt files are gone.
 
 ## Never
