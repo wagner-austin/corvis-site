@@ -1,11 +1,9 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "./config.js";
+import { SCENE_CONFIG } from "./scene-config.js";
 
 function readProductionConfig(): Record<string, unknown> {
-  return JSON.parse(
-    readFileSync(new URL("../config.json", import.meta.url), "utf8")
-  ) as Record<string, unknown>;
+  return structuredClone(SCENE_CONFIG) as Record<string, unknown>;
 }
 
 describe("config", () => {

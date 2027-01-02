@@ -11,7 +11,7 @@ Public pages hosted at [austinwagner.org](https://austinwagner.org). Public doma
 | [SCULC 2026](sculc2026/) | Quantifying Mutual Intelligibility Using Language Models |
 | [Kazakh Formality Presentation](presentation/) | LSCI 169 coursework: Formality and Honorifics in Kazakh |
 | [ICS 5 Field Trips](ics5/) | UC Irvine ICS 5 sustainability field trip information |
-| [Rabbit](rabbit/) | ASCII scene. Edit [settings](rabbit/config.json) and rebuild with `make pages`. |
+| [Rabbit](rabbit/) | ASCII scene. Edit [settings](rabbit/src/scene-config.ts) and rebuild with `make pages`. |
 
 ## Work
 

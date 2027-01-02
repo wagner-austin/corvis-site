@@ -4,9 +4,9 @@
   "description": "ASCII art animation engine",
   "type": "module",
   "scripts": {
-    "build": "tsc",
-    "bundle": "tsc && node scripts/bundle.js",
-    "watch": "tsc --watch",
+    "build": "tsc --noEmit",
+    "bundle": "tsc --noEmit && rm -rf dist/sprites bundle && esbuild src/sprites/*/*.ts src/sprites/*/*/*.ts --outbase=src --outdir=dist --format=esm --target=es2020 && esbuild src/autostart.ts --bundle --format=esm --minify --target=es2020 --entry-names=app.[hash] --outdir=bundle --metafile=bundle/meta.json && jq -e '{entry: (.outputs | keys[0] | sub(\"^bundle/\"; \"\"))}' bundle/meta.json > bundle/manifest.json && rm bundle/meta.json",
+    "watch": "tsc --noEmit --watch",
     "lint": "oxlint --disable-nested-config --type-aware --deny-warnings src",
     "lint:css": "stylelint --config ../stylelint.config.mjs \"../_site/**/*.css\" \"../_site/**/*.html\"",
     "lint:html": "html-validate --config ../.htmlvalidate.json \"../_site/**/*.html\"",

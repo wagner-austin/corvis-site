@@ -1,5 +1,6 @@
 import { Application, Ticker } from "pixi.js";
-import type { PreparedScene } from "./config.js";
+import { prepareScene } from "./prepare-scene.js";
+import { SCENE_CONFIG } from "./scene-config.js";
 import {
   bootstrap,
   createBrowserAudioEnv,
@@ -14,7 +15,7 @@ import {
   mountScene,
 } from "./scene.js";
 
-declare const RABBIT_SCENE: PreparedScene;
+const RABBIT_SCENE = prepareScene(SCENE_CONFIG);
 
 const CACHE_VERSION = Date.now();
 

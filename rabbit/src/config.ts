@@ -1,10 +1,17 @@
 import { z } from "zod";
-import {
-  WORLD_WIDTH,
-  calculateDepthBounds,
-  layerToWorldZ,
-  type DepthBounds,
-} from "./projection.js";
+import { prepareScene, type PreparedScene } from "./prepare-scene.js";
+
+export type {
+  AnimationIntervals,
+  AudioSettings,
+  AutorunSettings,
+  BunnyWidths,
+  PreparedScene,
+  RawSceneConfig,
+  SceneColors,
+  TreeKind,
+  TreePlacement,
+} from "./prepare-scene.js";
 
 const positiveInt = z.number().int().positive();
 const nonNegative = z.number().min(0);
@@ -91,96 +98,6 @@ const configSchema = z.strictObject({
   }),
 });
 
-export type TreeKind = "tree1" | "tree2";
-
-export interface TreePlacement {
-  readonly kind: TreeKind;
-  readonly worldX: number;
-  readonly worldZ: number;
-}
-
-export interface BunnyWidths {
-  readonly walk: number;
-  readonly jump: number;
-  readonly idle: number;
-  readonly walkToIdle: number;
-  readonly walkToTurnAway: number;
-  readonly walkToTurnToward: number;
-  readonly hopAway: number;
-  readonly hopToward: number;
-}
-
-type ParsedConfig = z.infer<typeof configSchema>;
-export type AnimationIntervals = Readonly<ParsedConfig["settings"]["animation"]>;
-export type AutorunSettings = Readonly<ParsedConfig["autorun"]>;
-export type AudioSettings = Readonly<ParsedConfig["audio"]>;
-export type SceneColors = Readonly<ParsedConfig["colors"]>;
-
-export interface PreparedScene {
-  readonly trees: readonly TreePlacement[];
-  readonly treeWidths: Readonly<Record<TreeKind, readonly number[]>>;
-  readonly bunnyWidths: BunnyWidths;
-  readonly grassWidth: number;
-  readonly depthBounds: DepthBounds;
-  readonly scrollSpeed: number;
-  readonly depthSpeed: number;
-  readonly animation: AnimationIntervals;
-  readonly colors: SceneColors;
-  readonly autorun: AutorunSettings;
-  readonly audio: AudioSettings;
-}
-
-function createSeededRandom(seed: number): () => number {
-  let state = seed;
-  return (): number => {
-    state = (state * 1664525 + 1013904223) >>> 0;
-    return state / 0x100000000;
-  };
-}
-
 export function loadConfig(data: unknown): PreparedScene {
-  const parsed = configSchema.parse(data);
-  const { autoLayers, sprites, settings, colors, autorun, audio } = parsed;
-  const random = createSeededRandom(autoLayers.seed);
-  const layerCount = autoLayers.maxLayer - autoLayers.minLayer + 1;
-  const trees: TreePlacement[] = [];
-
-  for (let i = 0; i < layerCount; i++) {
-    const layerNum = autoLayers.minLayer + i;
-    const idx = i % autoLayers.sprites.length;
-    const worldZ = layerToWorldZ(layerNum);
-    for (const kind of autoLayers.sprites.slice(idx, idx + 1)) {
-      for (let t = 0; t < autoLayers.treesPerLayer; t++) {
-        const baseX = (t / autoLayers.treesPerLayer) * WORLD_WIDTH - WORLD_WIDTH / 2;
-        const offset = (random() - 0.5) * 200;
-        trees.push({ kind, worldX: Math.round(baseX + offset) + 0, worldZ });
-      }
-    }
-  }
-
-  return {
-    trees,
-    treeWidths: {
-      tree1: [...sprites.tree1.widths].sort((a, b) => a - b),
-      tree2: [...sprites.tree2.widths].sort((a, b) => a - b),
-    },
-    bunnyWidths: {
-      walk: sprites.bunny.animations.walk.widths[0],
-      jump: sprites.bunny.animations.jump.widths[0],
-      idle: sprites.bunny.animations.idle.widths[0],
-      walkToIdle: sprites.bunny.animations.walk_to_idle.widths[0],
-      walkToTurnAway: sprites.bunny.animations.walk_to_turn_away.widths[0],
-      walkToTurnToward: sprites.bunny.animations.walk_to_turn_toward.widths[0],
-      hopAway: sprites.bunny.animations.hop_away.widths[0],
-      hopToward: sprites.bunny.animations.hop_toward.widths[0],
-    },
-    grassWidth: sprites.grass.widths[0],
-    depthBounds: calculateDepthBounds(layerToWorldZ(autoLayers.minLayer)),
-    scrollSpeed: settings.scrollSpeed,
-    depthSpeed: settings.depthSpeed,
-    animation: settings.animation,
-    colors,
-    autorun,
-    audio,
-  };
+  return prepareScene(configSchema.parse(data));
 }

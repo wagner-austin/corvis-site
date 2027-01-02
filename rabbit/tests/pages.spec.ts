@@ -272,7 +272,7 @@ test("holding an arrow key stops on window blur and hidden tab, and off-screen b
 
 test("rabbit bootstraps its hashed bundle through the manifest and cache-busts sprites once each", async ({ page }) => {
   const html = readFileSync(new URL("rabbit/index.html", SITE_ROOT), "utf8");
-  expect(html).not.toMatch(/src="\.\/(?:bundle\/app\.[a-f0-9]+\.js|dist\/[^"]+)"/);
+  expect(html).not.toMatch(/src="\.\/(?:bundle\/app\.[A-Za-z0-9]+\.js|dist\/[^"]+)"/);
   expect(html).toContain("bundle/manifest.json");
 
   const manifestUrl = new URL("rabbit/bundle/manifest.json", SITE_ROOT);
@@ -281,7 +281,7 @@ test("rabbit bootstraps its hashed bundle through the manifest and cache-busts s
   if (typeof manifest !== "object" || manifest === null || !("entry" in manifest) || typeof manifest.entry !== "string") {
     throw new Error("rabbit/bundle/manifest.json must be an object with a string entry");
   }
-  expect(manifest.entry).toMatch(/^app\.[a-f0-9]+\.js$/);
+  expect(manifest.entry).toMatch(/^app\.[A-Za-z0-9]+\.js$/);
   expect(existsSync(new URL(`rabbit/bundle/${manifest.entry}`, SITE_ROOT))).toBe(true);
   expect(existsSync(new URL("rabbit/dist/sprites/lion", SITE_ROOT))).toBe(false);
 
