@@ -15,6 +15,55 @@ test("the home frame and full-screen lion start and load music on input", async 
   expect((await music).ok()).toBe(true);
 });
 
+test("holding an arrow key stops when focus leaves the rabbit window", async ({ context, page }) => {
+  const actorSpan = async (locator: ReturnType<typeof page.locator>): Promise<number> => {
+    const lines = ((await locator.textContent()) ?? "").split("\n");
+    let min = Infinity;
+    let max = -1;
+    for (const line of lines) {
+      const first = line.search(/\S/);
+      if (first === -1) continue;
+      if (first < min) min = first;
+      const last = line.search(/\S\s*$/);
+      if (last > max) max = last;
+    }
+    return max >= min ? max - min + 1 : 0;
+  };
+
+  await page.goto("/");
+  const frameActor = page.frameLocator("#backdrop").locator("#screen-actor");
+  await expect(frameActor).toHaveText(/\S/);
+
+  await page.locator("#backdrop").click();
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(() => actorSpan(frameActor)).toBeGreaterThanOrEqual(45);
+
+  await page.locator("h1").click();
+  await expect.poll(() => actorSpan(frameActor)).toBeLessThanOrEqual(35);
+  await page.locator("#backdrop").click();
+  expect(await actorSpan(frameActor)).toBeLessThanOrEqual(35);
+
+  const rabbitPage = await context.newPage();
+  await rabbitPage.goto("/rabbit/");
+  const actor = rabbitPage.locator("#screen-actor");
+  await expect(actor).toHaveText(/\S/);
+
+  await rabbitPage.keyboard.down("ArrowRight");
+  await expect.poll(() => actorSpan(actor)).toBeGreaterThanOrEqual(45);
+
+  await rabbitPage.evaluate(() => {
+    window.dispatchEvent(new Event("blur"));
+  });
+  await expect.poll(() => actorSpan(actor)).toBeLessThanOrEqual(35);
+  expect(await actorSpan(actor)).toBeLessThanOrEqual(35);
+
+  await rabbitPage.keyboard.up("ArrowRight");
+  await rabbitPage.keyboard.down("ArrowRight");
+  await expect.poll(() => actorSpan(actor)).toBeGreaterThanOrEqual(45);
+  await rabbitPage.keyboard.up("ArrowRight");
+  await rabbitPage.close();
+});
+
 test("rabbit bootstraps its hashed bundle through the manifest", async ({ page }) => {
   const html = readFileSync(new URL("rabbit/index.html", SITE_ROOT), "utf8");
   expect(html).not.toMatch(/src="\.\/(?:bundle\/app\.[a-f0-9]+\.js|dist\/[^"]+)"/);
