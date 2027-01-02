@@ -488,8 +488,15 @@ test("articles stay short and lead with the result", async ({ page }) => {
     .sort();
   expect(articles).toHaveLength(12);
   for (const relative of articles) {
+    const raw = readFileSync(new URL(relative, SITE_ROOT), "utf8");
+    expect(raw.startsWith("<!DOCTYPE html>"), relative).toBe(true);
+    expect(raw.startsWith("---"), relative).toBe(false);
     const urlPath = `/${relative.slice(0, -"index.html".length)}`;
     await page.goto(urlPath);
+    await expect(page.locator("html.article"), relative).toHaveCount(1);
+    await expect(page.locator('link[rel="stylesheet"][href*="/assets/site.css?v="]'), relative).toHaveCount(1);
+    await expect(page.locator(".header h1"), relative).toBeVisible();
+    await expect(page.locator('footer a[href="/"]'), relative).toBeVisible();
     const text = await page.evaluate(() => document.body.innerText);
     const words = text.trim().split(/\s+/).length;
     expect(words, `${relative} (${words} words)`).toBeLessThanOrEqual(900);
