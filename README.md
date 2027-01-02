@@ -15,7 +15,7 @@ Public pages hosted at [austinwagner.org](https://austinwagner.org). Public doma
 
 ## Work
 
-Use Node 24, npm, rsync and Make. Reuse the shared 1200 px theme (`data-theme="inverted"` reverses the gradient and lightens the bird; keep text in panels):
+Use Node 24, npm, rsync and Make. Reuse the shared theme (`data-theme="inverted"` reverses the gradient and lightens the bird; keep text in panels):
 
 ```html
 <!doctype html><html lang="en" data-theme="light">
