@@ -39,6 +39,25 @@ const BG_COLOR = "#0a0a0a";
 const FONT = '10px "Courier New", monospace';
 const LAYER_ANIM_MS = 400;
 
+const BUNNY_ANIM_SPECS: Readonly<
+  Record<BunnyAnimKey, readonly [keyof PreparedScene["bunnyWidths"], string, string]>
+> = {
+  walkLeft: ["walk", "walk", "_left"],
+  walkRight: ["walk", "walk", "_right"],
+  jumpLeft: ["jump", "jump", "_left"],
+  jumpRight: ["jump", "jump", "_right"],
+  idleLeft: ["idle", "idle", "_left"],
+  idleRight: ["idle", "idle", "_right"],
+  walkToIdleLeft: ["walkToIdle", "walk_to_idle", "_left"],
+  walkToIdleRight: ["walkToIdle", "walk_to_idle", "_right"],
+  walkToTurnAwayLeft: ["walkToTurnAway", "walk_to_turn_away", "_left"],
+  walkToTurnAwayRight: ["walkToTurnAway", "walk_to_turn_away", "_right"],
+  walkToTurnTowardLeft: ["walkToTurnToward", "walk_to_turn_toward", "_left"],
+  walkToTurnTowardRight: ["walkToTurnToward", "walk_to_turn_toward", "_right"],
+  hopAway: ["hopAway", "hop_away", ""],
+  hopToward: ["hopToward", "hop_toward", ""],
+};
+
 export const GROUND_TILE = [
   "                                                            ",
   "      .                  .                .                 ",
@@ -454,74 +473,26 @@ export async function mountScene(
     grassLayer = { tile, frames: loadedGrass };
   });
 
-  const loadBunny = async (path: string): Promise<LazyFrameList> =>
-    makeLazyFrames(await importFrames(path), scene.colors.actor);
-
   const bw = scene.bunnyWidths;
-  const [
-    walkLeft,
-    walkRight,
-    jumpLeft,
-    jumpRight,
-    idleLeft,
-    idleRight,
-    walkToIdleLeft,
-    walkToIdleRight,
-    walkToTurnAwayLeft,
-    walkToTurnAwayRight,
-    walkToTurnTowardLeft,
-    walkToTurnTowardRight,
-    hopAway,
-    hopToward,
-  ] = await Promise.all([
-    loadBunny(`dist/sprites/bunny/walk/w${String(bw.walk)}_left.js`),
-    loadBunny(`dist/sprites/bunny/walk/w${String(bw.walk)}_right.js`),
-    loadBunny(`dist/sprites/bunny/jump/w${String(bw.jump)}_left.js`),
-    loadBunny(`dist/sprites/bunny/jump/w${String(bw.jump)}_right.js`),
-    loadBunny(`dist/sprites/bunny/idle/w${String(bw.idle)}_left.js`),
-    loadBunny(`dist/sprites/bunny/idle/w${String(bw.idle)}_right.js`),
-    loadBunny(`dist/sprites/bunny/walk_to_idle/w${String(bw.walkToIdle)}_left.js`),
-    loadBunny(`dist/sprites/bunny/walk_to_idle/w${String(bw.walkToIdle)}_right.js`),
-    loadBunny(`dist/sprites/bunny/walk_to_turn_away/w${String(bw.walkToTurnAway)}_left.js`),
-    loadBunny(`dist/sprites/bunny/walk_to_turn_away/w${String(bw.walkToTurnAway)}_right.js`),
-    loadBunny(`dist/sprites/bunny/walk_to_turn_toward/w${String(bw.walkToTurnToward)}_left.js`),
-    loadBunny(`dist/sprites/bunny/walk_to_turn_toward/w${String(bw.walkToTurnToward)}_right.js`),
-    loadBunny(`dist/sprites/bunny/hop_away/w${String(bw.hopAway)}.js`),
-    loadBunny(`dist/sprites/bunny/hop_toward/w${String(bw.hopToward)}.js`),
-  ]);
-
-  const frameMap: Record<BunnyAnimKey, LazyFrameList> = {
-    walkLeft,
-    walkRight,
-    jumpLeft,
-    jumpRight,
-    idleLeft,
-    idleRight,
-    walkToIdleLeft,
-    walkToIdleRight,
-    walkToTurnAwayLeft,
-    walkToTurnAwayRight,
-    walkToTurnTowardLeft,
-    walkToTurnTowardRight,
-    hopAway,
-    hopToward,
-  };
-  const countMap: BunnyFrameCounts = {
-    walkLeft: walkLeft.raw.length,
-    walkRight: walkRight.raw.length,
-    jumpLeft: jumpLeft.raw.length,
-    jumpRight: jumpRight.raw.length,
-    idleLeft: idleLeft.raw.length,
-    idleRight: idleRight.raw.length,
-    walkToIdleLeft: walkToIdleLeft.raw.length,
-    walkToIdleRight: walkToIdleRight.raw.length,
-    walkToTurnAwayLeft: walkToTurnAwayLeft.raw.length,
-    walkToTurnAwayRight: walkToTurnAwayRight.raw.length,
-    walkToTurnTowardLeft: walkToTurnTowardLeft.raw.length,
-    walkToTurnTowardRight: walkToTurnTowardRight.raw.length,
-    hopAway: hopAway.raw.length,
-    hopToward: hopToward.raw.length,
-  };
+  const specEntries = Object.entries(BUNNY_ANIM_SPECS) as readonly (readonly [
+    BunnyAnimKey,
+    readonly [keyof PreparedScene["bunnyWidths"], string, string],
+  ])[];
+  const loadedEntries = await Promise.all(
+    specEntries.map(
+      async ([key, [widthKey, dir, suffix]]): Promise<readonly [BunnyAnimKey, LazyFrameList]> => [
+        key,
+        makeLazyFrames(
+          await importFrames(`dist/sprites/bunny/${dir}/w${String(bw[widthKey])}${suffix}.js`),
+          scene.colors.actor
+        ),
+      ]
+    )
+  );
+  const frameMap = Object.fromEntries(loadedEntries) as Record<BunnyAnimKey, LazyFrameList>;
+  const countMap = Object.fromEntries(
+    loadedEntries.map(([key, list]) => [key, list.raw.length])
+  ) as BunnyFrameCounts;
   bunnyAssets = { frames: frameMap, counts: countMap };
 
   setupInput(

@@ -147,6 +147,59 @@ test("the home frame and full-screen rabbit draw visible pixels, walk on input, 
   expect(await countChangedPixels(canvas, before.png, after.png)).toBeGreaterThan(200);
 });
 
+test("rabbit renders every movement state on keyboard input", async ({ page }, testInfo) => {
+  await page.goto("/rabbit/");
+  const canvas = page.locator("canvas[data-bunny]");
+  await expect(canvas).toBeVisible();
+  await expect.poll(async () => (await analyzeCanvasShot(canvas)).stats.forestPixels).toBeGreaterThan(200);
+
+  const capture = async (name: string): Promise<Buffer> => {
+    const shot = await analyzeCanvasShot(canvas);
+    expect(shot.stats.actorPixels, name).toBeGreaterThan(50);
+    await testInfo.attach(`${name}.png`, { body: shot.png, contentType: "image/png" });
+    return shot.png;
+  };
+
+  await page.keyboard.press("r");
+  await expect(canvas).toHaveAttribute("data-bunny", "idle");
+  const idlePng = await capture("idle");
+
+  await page.keyboard.down("ArrowRight");
+  await expect(canvas).toHaveAttribute("data-bunny", "walk");
+  await waitFrames(page, 4);
+  const walkRightPng = await capture("walk-right");
+  await page.keyboard.up("ArrowRight");
+  expect(await countChangedPixels(canvas, idlePng, walkRightPng)).toBeGreaterThan(100);
+
+  await page.keyboard.down("ArrowLeft");
+  await expect(canvas).toHaveAttribute("data-bunny", "walk");
+  await waitFrames(page, 4);
+  const walkLeftPng = await capture("walk-left");
+  await page.keyboard.up("ArrowLeft");
+  expect(await countChangedPixels(canvas, walkRightPng, walkLeftPng)).toBeGreaterThan(100);
+
+  await page.keyboard.press("Space");
+  await expect(canvas).toHaveAttribute("data-bunny", "jump");
+  await waitFrames(page, 4);
+  const jumpPng = await capture("jump");
+  expect(await countChangedPixels(canvas, walkLeftPng, jumpPng)).toBeGreaterThan(50);
+  await expect(canvas).not.toHaveAttribute("data-bunny", "jump");
+
+  await page.keyboard.down("ArrowUp");
+  await expect(canvas).toHaveAttribute("data-bunny", "hop");
+  await waitFrames(page, 4);
+  const hopAwayPng = await capture("hop-away");
+  await page.keyboard.up("ArrowUp");
+  expect(await countChangedPixels(canvas, idlePng, hopAwayPng)).toBeGreaterThan(100);
+
+  await page.keyboard.down("ArrowDown");
+  await expect(canvas).toHaveAttribute("data-bunny", "hop");
+  await waitFrames(page, 4);
+  const hopTowardPng = await capture("hop-toward");
+  await page.keyboard.up("ArrowDown");
+  expect(await countChangedPixels(canvas, hopAwayPng, hopTowardPng)).toBeGreaterThan(50);
+});
+
 test("holding an arrow key stops on window blur and hidden tab, and off-screen backdrop pauses", async ({ context, page }) => {
   await page.goto("/");
   const frameCanvas = page.frameLocator("#backdrop").locator("canvas[data-bunny]");

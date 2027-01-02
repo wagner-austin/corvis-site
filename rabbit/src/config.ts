@@ -110,29 +110,11 @@ export interface BunnyWidths {
   readonly hopToward: number;
 }
 
-export interface AnimationIntervals {
-  readonly walk: number;
-  readonly idle: number;
-  readonly jump: number;
-  readonly transition: number;
-  readonly hop: number;
-}
-
-export interface AutorunSettings {
-  readonly enabled: boolean;
-  readonly idleDelay: number;
-  readonly minLeg: number;
-  readonly maxLeg: number;
-  readonly minPause: number;
-  readonly maxPause: number;
-  readonly jumpChance: number;
-}
-
-export interface AudioSettings {
-  readonly enabled: boolean;
-  readonly volume: number;
-  readonly src: string;
-}
+type ParsedConfig = z.infer<typeof configSchema>;
+export type AnimationIntervals = Readonly<ParsedConfig["settings"]["animation"]>;
+export type AutorunSettings = Readonly<ParsedConfig["autorun"]>;
+export type AudioSettings = Readonly<ParsedConfig["audio"]>;
+export type SceneColors = Readonly<ParsedConfig["colors"]>;
 
 export interface PreparedScene {
   readonly trees: readonly TreePlacement[];
@@ -143,11 +125,7 @@ export interface PreparedScene {
   readonly scrollSpeed: number;
   readonly depthSpeed: number;
   readonly animation: AnimationIntervals;
-  readonly colors: {
-    readonly world: string;
-    readonly actor: string;
-    readonly foreground: string;
-  };
+  readonly colors: SceneColors;
   readonly autorun: AutorunSettings;
   readonly audio: AudioSettings;
 }
