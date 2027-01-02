@@ -41,7 +41,7 @@ Audited 2026-09-14. Source pages: `mcps-codebase/wiki-check-audit-chain`
 | claim | wiki sentence | evidence checked | verdict |
 |---|---|---|---|
 | change a cited file and the pin stops matching | audit-chain § Five source-contract kinds, "source_git_blobs recording each cited path's blob hash so downstream drift surfaces" | `git-blob-hash-pin` rule named on the page | supported |
-| every figure on this site is bound to a wiki page and section, re-resolved before deploy | `Dashboards/scripts/provenance_gate.py` module docstring; this manifest | `make check` in Dashboards runs the gate | supported |
+| every figure on this site is bound to a wiki page and section, re-resolved before deploy | former provenance gate module docstring; this manifest | `make check` ran the gate before retirement | supported |
 | first 14 articles, 14 of 20 source pages wrong, every one high confidence | public-dashboards § Research write-ups, the table and the paragraph naming the six not in it | the fourteen manifests bind to twenty distinct pages; the table's fixing commits; each page's frontmatter read `confidence: high` before its fix | **stale, fixed twice**: the article said four when written and eight at the start of the audit pass; the pass itself found six more |
 | one described an actively running project as mothballed | me/rustedwarfarebot, correction note under its status section; commit `99c7af0` body "described an active project as mothballed" | 274 commits since 2026-08-20 per that commit | supported |
 | one said "eight commands" while naming seven, against a real 15 | me/hpc3-cli § Shape and its footnote, "while naming seven, against a real 15" | `7151d84` | supported |
@@ -69,5 +69,4 @@ Audited 2026-09-14. Source pages: `mcps-codebase/wiki-check-audit-chain`
 |---|---|
 | API/wiki tree at `c447b0c` | 200 on 2026-09-14; `git rev-parse origin/main` = `c447b0c4` |
 | API wiki page blob at `c447b0c` | 200 |
-| Dashboards `scripts/provenance_gate.py` at `ebe6085` | 200 |
 | this article's `provenance.json` on main | resolves after push |
